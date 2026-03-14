@@ -1,0 +1,37 @@
+[package]
+name = "snn-wordpress-manager"
+version = "1.0.0"
+description = "SNN WordPress Manager — native desktop app for managing WordPress sites"
+authors = ["SNN"]
+edition = "2021"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[lib]
+name = "snn_wordpress_manager_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-opener = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+argon2 = "0.5.3"
+base64 = "0.22.1"
+uuid = { version = "1.22.0", features = ["v4"] }
+tokio = { version = "1.50.0", features = ["full"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "multipart"] }
+keyring = "3.6.3"
+rand_core = { version = "0.6", features = ["getrandom"] }
+zeroize = "1.8.2"
+tauri-plugin-sql = { version = "2.3.2", features = ["sqlite"] }
+tauri-plugin-store = "2.4.2"
+tauri-plugin-notification = "2.3.3"
+tauri-plugin-dialog = "2.6.0"
+tauri-plugin-clipboard-manager = "2.3.2"
+tauri-plugin-global-shortcut = "2.3.1"
+tauri-plugin-os = "2.3.2"
+

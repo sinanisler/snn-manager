@@ -9,7 +9,7 @@ use commands::http::{
     wp_request, wp_request_with_headers, test_site_connection,
     verify_credentials, verify_credentials_direct, wp_upload_media,
 };
-use commands::keychain::{store_credential, delete_credential};
+use commands::keychain::{store_credential, delete_credential, get_app_diagnostics};
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -41,6 +41,7 @@ pub fn run() {
             // Keychain
             store_credential,
             delete_credential,
+            get_app_diagnostics,
         ])
         .run(tauri::generate_context!())
         .expect("error while running SNN WordPress Manager");

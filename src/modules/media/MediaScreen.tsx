@@ -154,12 +154,12 @@ export function MediaScreen() {
         {/* Main grid area */}
         <div className="flex-1 flex flex-col overflow-hidden">
           {/* Filters */}
-          <div className="flex items-center gap-0.5 px-6 pt-4 border-b border-[var(--border-subtle)]">
+          <div className="flex items-center gap-1 px-6 pt-5 pb-0 border-b border-[var(--border-subtle)]">
             {filterTabs.map((tab) => (
               <button
                 key={tab.value}
                 onClick={() => { setFilter(tab.value); setPage(1); }}
-                className={`px-4 py-2.5 text-sm rounded-t-md transition-colors border-b-2 -mb-px ${
+                className={`px-4 py-3 text-sm rounded-t-md transition-colors border-b-2 -mb-px ${
                   filter === tab.value
                     ? "text-[var(--text-primary)] border-[var(--text-primary)] font-medium"
                     : "text-[var(--text-muted)] border-transparent hover:text-[var(--text-primary)]"
@@ -171,7 +171,7 @@ export function MediaScreen() {
           </div>
 
           {/* Search + info */}
-          <div className="flex items-center gap-3 px-6 py-3.5 border-b border-[var(--border-subtle)]">
+          <div className="flex items-center gap-3 px-6 py-4 border-b border-[var(--border-subtle)]">
             <div className="relative flex-1 max-w-sm">
               <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
               <input
@@ -194,10 +194,10 @@ export function MediaScreen() {
                 ))}
               </div>
             ) : items.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-24">
+              <div className="flex flex-col items-center justify-center py-28">
                 <Image size={44} className="text-[var(--text-muted)] mb-4" />
-                <p className="text-[var(--text-secondary)] text-base mb-1.5">No media found</p>
-                <p className="text-[var(--text-muted)] text-sm mb-5">Upload files to your library</p>
+                <p className="text-[var(--text-secondary)] text-base mb-2">No media found</p>
+                <p className="text-[var(--text-muted)] text-sm mb-6">Upload files to your library</p>
                 <Button variant="primary" size="sm" onClick={() => fileInputRef.current?.click()}>
                   Upload
                 </Button>
@@ -288,7 +288,7 @@ export function MediaScreen() {
               />
             )}
 
-            <div className="space-y-2 text-sm">
+            <div className="space-y-3 text-sm">
               <div className="flex justify-between">
                 <span className="text-[var(--text-muted)]">Filename</span>
                 <span className="text-[var(--text-secondary)] truncate max-w-[160px]">{selected.title.rendered}</span>
@@ -317,7 +317,7 @@ export function MediaScreen() {
               </div>
             </div>
 
-            <div className="space-y-2">
+            <div className="space-y-3">
               <Button
                 variant="outline"
                 size="sm"

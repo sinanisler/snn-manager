@@ -117,12 +117,12 @@ export function PostsScreen({ postType = "post" }: PostsScreenProps) {
     >
       <div className="flex flex-col h-full">
         {/* Status tabs */}
-        <div className="flex items-center gap-0.5 px-6 pt-4 border-b border-[var(--border-subtle)]">
+        <div className="flex items-center gap-1 px-6 pt-5 pb-0 border-b border-[var(--border-subtle)]">
           {statusTabs.map((tab) => (
             <button
               key={tab.value}
               onClick={() => { setStatusFilter(tab.value); setPage(1); }}
-              className={`px-4 py-2.5 text-sm rounded-t-md transition-colors border-b-2 -mb-px ${
+              className={`px-4 py-3 text-sm rounded-t-md transition-colors border-b-2 -mb-px ${
                 statusFilter === tab.value
                   ? "text-[var(--text-primary)] border-[var(--text-primary)] font-medium"
                   : "text-[var(--text-muted)] border-transparent hover:text-[var(--text-primary)]"
@@ -134,7 +134,7 @@ export function PostsScreen({ postType = "post" }: PostsScreenProps) {
         </div>
 
         {/* Search + bulk */}
-        <div className="flex items-center gap-3 px-6 py-3.5 border-b border-[var(--border-subtle)]">
+        <div className="flex items-center gap-3 px-6 py-4 border-b border-[var(--border-subtle)]">
           <div className="relative flex-1 max-w-sm">
             <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
             <input
@@ -166,16 +166,16 @@ export function PostsScreen({ postType = "post" }: PostsScreenProps) {
           {postsQ.isLoading ? (
             <SkeletonTable rows={8} cols={5} />
           ) : postsQ.isError ? (
-            <div className="p-10 text-center">
-              <p className="text-[var(--status-red)] text-base mb-3">Failed to load {title.toLowerCase()}</p>
+            <div className="p-12 text-center">
+              <p className="text-[var(--status-red)] text-base mb-4">Failed to load {title.toLowerCase()}</p>
               <Button variant="ghost" size="sm" onClick={() => postsQ.refetch()}>
                 <RefreshCw size={14} /> Retry
               </Button>
             </div>
           ) : postsQ.data?.data.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-24">
-              <p className="text-[var(--text-secondary)] text-base mb-1.5">No {title.toLowerCase()} found</p>
-              <p className="text-[var(--text-muted)] text-sm mb-5">
+            <div className="flex flex-col items-center justify-center py-28">
+              <p className="text-[var(--text-secondary)] text-base mb-2">No {title.toLowerCase()} found</p>
+              <p className="text-[var(--text-muted)] text-sm mb-6">
                 {search ? "Try a different search term" : `Create your first ${postType}`}
               </p>
               <Button variant="primary" size="sm" onClick={() => navigate(`/${postType === "page" ? "pages" : "posts"}/new`)}>
@@ -186,7 +186,7 @@ export function PostsScreen({ postType = "post" }: PostsScreenProps) {
             <table className="w-full">
               <thead className="sticky top-0 z-10 bg-[var(--bg-secondary)]">
                 <tr className="border-b border-[var(--border-subtle)]">
-                  <th className="w-12 px-5 py-3.5">
+                  <th className="w-12 px-5 py-4">
                     <input
                       type="checkbox"
                       checked={selected.size === (postsQ.data?.data.length ?? 0) && selected.size > 0}
@@ -194,10 +194,10 @@ export function PostsScreen({ postType = "post" }: PostsScreenProps) {
                       className="accent-white cursor-pointer w-4 h-4"
                     />
                   </th>
-                  <th className="text-left px-5 py-3.5 text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide">Title</th>
-                  <th className="text-left px-5 py-3.5 text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide">Status</th>
-                  <th className="text-left px-5 py-3.5 text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide">Date</th>
-                  <th className="text-right px-5 py-3.5 text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide">Actions</th>
+                  <th className="text-left px-5 py-4 text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">Title</th>
+                  <th className="text-left px-5 py-4 text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">Status</th>
+                  <th className="text-left px-5 py-4 text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">Date</th>
+                  <th className="text-right px-5 py-4 text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -229,7 +229,7 @@ export function PostsScreen({ postType = "post" }: PostsScreenProps) {
                       {formatRelativeTime(post.date)}
                     </td>
                     <td className="px-5 py-4 text-right">
-                      <div className="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <div className="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
                         <Button
                           variant="ghost"
                           size="sm"

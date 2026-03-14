@@ -312,18 +312,18 @@ export function PostEditor({ postType = "post" }: PostEditorProps) {
 
         {/* Sidebar */}
         <div className="w-72 shrink-0 border-l border-[var(--border-subtle)] overflow-y-auto bg-[var(--bg-secondary)]">
-          <div className="p-5 space-y-5">
+          <div className="p-6 space-y-6">
             {/* Status */}
             <div>
               <button
                 onClick={() => setShowMeta(!showMeta)}
-                className="w-full flex items-center justify-between text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide mb-2"
+                className="w-full flex items-center justify-between text-sm font-medium text-[var(--text-muted)] uppercase tracking-wider mb-3"
               >
                 Publish
                 {showMeta ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
               </button>
               {showMeta && (
-                <div className="space-y-2.5">
+                <div className="space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="text-sm text-[var(--text-secondary)]">Status</span>
                     <select
@@ -355,7 +355,7 @@ export function PostEditor({ postType = "post" }: PostEditorProps) {
             {/* Categories (posts only) */}
             {postType === "post" && (
               <div>
-                <p className="text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide mb-2 flex items-center gap-1">
+                <p className="text-sm font-medium text-[var(--text-muted)] uppercase tracking-wider mb-3 flex items-center gap-1">
                   <FileText size={13} /> Categories
                 </p>
                 <div className="space-y-1.5 max-h-40 overflow-y-auto">
@@ -388,7 +388,7 @@ export function PostEditor({ postType = "post" }: PostEditorProps) {
             {/* Tags (posts only) */}
             {postType === "post" && (
               <div>
-                <p className="text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide mb-2 flex items-center gap-1">
+                <p className="text-sm font-medium text-[var(--text-muted)] uppercase tracking-wider mb-3 flex items-center gap-1">
                   <Tag size={13} /> Tags
                 </p>
                 <div className="flex flex-wrap gap-1 mb-2">
@@ -422,7 +422,7 @@ export function PostEditor({ postType = "post" }: PostEditorProps) {
 
             {/* Featured image placeholder */}
             <div>
-              <p className="text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide mb-2 flex items-center gap-1">
+              <p className="text-sm font-medium text-[var(--text-muted)] uppercase tracking-wider mb-3 flex items-center gap-1">
                 <Image size={13} /> Featured Image
               </p>
               {draft.featuredMediaId ? (
@@ -448,7 +448,7 @@ export function PostEditor({ postType = "post" }: PostEditorProps) {
             {/* Revisions */}
             {!isNew && (
               <div>
-                <p className="text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide mb-2 flex items-center gap-1">
+                <p className="text-sm font-medium text-[var(--text-muted)] uppercase tracking-wider mb-3 flex items-center gap-1">
                   <RotateCcw size={13} /> Revisions
                 </p>
                 <button className="text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)]">
@@ -458,12 +458,12 @@ export function PostEditor({ postType = "post" }: PostEditorProps) {
             )}
 
             {/* Word count */}
-            <div className="pt-2 border-t border-[var(--border-subtle)] text-sm text-[var(--text-muted)]">
+            <div className="pt-3 border-t border-[var(--border-subtle)] text-sm text-[var(--text-muted)]">
               <div className="flex justify-between">
                 <span>Words</span>
                 <span>{stripHtml(draft.content).split(/\s+/).filter(Boolean).length}</span>
               </div>
-              <div className="flex justify-between mt-1.5">
+              <div className="flex justify-between mt-2">
                 <span>Characters</span>
                 <span>{stripHtml(draft.content).length}</span>
               </div>

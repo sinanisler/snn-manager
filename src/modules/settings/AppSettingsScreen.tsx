@@ -53,7 +53,7 @@ export function AppSettingsScreen() {
                   <button
                     key={t}
                     onClick={() => setTheme(t)}
-                    className={`flex items-center gap-2 px-4 py-2.5 rounded-lg border text-base transition-colors ${
+                    className={`flex items-center gap-2 px-4 py-3 rounded-lg border text-base transition-colors ${
                       theme === t
                         ? "border-[var(--text-primary)] bg-[var(--bg-tertiary)] text-[var(--text-primary)]"
                         : "border-[var(--border-default)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
@@ -103,13 +103,13 @@ export function AppSettingsScreen() {
         {/* Keyboard shortcuts */}
         <section>
           <h2 className="text-base font-semibold text-[var(--text-primary)] mb-5 pb-2 border-b border-[var(--border-subtle)]">Keyboard Shortcuts</h2>
-          <div className="space-y-2">
+          <div className="space-y-3">
             {[
               ["Lock app", "Ctrl+L"],
               ["Command palette", "Ctrl+K"],
               ["Save in editor", "Ctrl+S"],
             ].map(([action, shortcut]) => (
-              <div key={action} className="flex items-center justify-between py-2">
+              <div key={action} className="flex items-center justify-between py-2.5">
                 <span className="text-base text-[var(--text-secondary)]">{action}</span>
                 <kbd className="px-2.5 py-1 rounded text-sm bg-[var(--bg-tertiary)] border border-[var(--border-default)] text-[var(--text-muted)] font-mono">
                   {shortcut}

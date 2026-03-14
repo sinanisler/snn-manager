@@ -58,12 +58,12 @@ export function ReportsScreen() {
   return (
     <AppShell title="Reports">
       <div className="flex flex-col h-full overflow-y-auto">
-        <div className="px-6 pt-4 pb-3 flex items-center gap-2 border-b border-[var(--border-subtle)]">
+        <div className="px-6 pt-5 pb-4 flex items-center gap-2 border-b border-[var(--border-subtle)]">
           {periods.map((p) => (
             <button
               key={p.value}
               onClick={() => setPeriod(p.value)}
-              className={`px-4 py-2 rounded-md text-sm transition-colors ${
+              className={`px-4 py-2.5 rounded-md text-sm transition-colors ${
                 period === p.value
                   ? "bg-[var(--bg-tertiary)] text-[var(--text-primary)] border border-[var(--border-default)]"
                   : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"

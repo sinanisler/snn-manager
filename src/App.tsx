@@ -29,7 +29,19 @@ import { ReportsScreen } from "./modules/woocommerce/ReportsScreen";
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      retry: 1,
+      // Don't retry on credential/auth errors — they won't self-heal
+      retry: (failureCount, error) => {
+        const msg = error instanceof Error ? error.message : String(error);
+        if (
+          msg.includes("matching entry") ||
+          msg.includes("credential") ||
+          msg.includes("locked") ||
+          msg.includes("INVALID_CREDENTIALS")
+        ) {
+          return false;
+        }
+        return failureCount < 1;
+      },
       staleTime: 30_000,
       refetchOnWindowFocus: false,
     },

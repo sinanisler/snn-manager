@@ -57,7 +57,7 @@ export function Sidebar() {
     <Link
       to={to}
       className={cn(
-        "flex items-center gap-3 px-3 py-2.5 rounded-md text-base transition-all",
+        "flex items-center gap-3 px-3 py-3 rounded-md text-base transition-all",
         isActive(to)
           ? "bg-[var(--bg-active)] text-[var(--text-primary)] font-medium"
           : "text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
@@ -88,10 +88,10 @@ export function Sidebar() {
       </div>
 
       {/* Site switcher */}
-      <div className="px-3 py-2.5 border-b border-[var(--border-subtle)]">
+      <div className="px-3 py-3 border-b border-[var(--border-subtle)]">
         <button
           onClick={() => setSitesOpen(!sitesOpen)}
-          className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-md hover:bg-[var(--bg-hover)] transition-colors text-left"
+          className="w-full flex items-center gap-2.5 px-3 py-3 rounded-md hover:bg-[var(--bg-hover)] transition-colors text-left"
         >
           <div className="w-2 h-2 rounded-full bg-[var(--status-green)] shrink-0" />
           <span className="text-base text-[var(--text-primary)] flex-1 truncate">
@@ -115,7 +115,7 @@ export function Sidebar() {
                   setSitesOpen(false);
                 }}
                 className={cn(
-                  "w-full text-left px-3 py-2 rounded text-sm truncate transition-colors",
+                  "w-full text-left px-3 py-2.5 rounded text-sm truncate transition-colors",
                   site.id === activeSiteId
                     ? "text-[var(--text-primary)] bg-[var(--bg-active)]"
                     : "text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
@@ -127,7 +127,7 @@ export function Sidebar() {
             <Link
               to="/onboarding/url"
               onClick={() => setSitesOpen(false)}
-              className="flex items-center gap-2 px-3 py-2 rounded text-sm text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors"
+              className="flex items-center gap-2 px-3 py-2.5 rounded text-sm text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors"
             >
               <Plus size={14} />
               Add site
@@ -137,7 +137,7 @@ export function Sidebar() {
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 overflow-y-auto px-3 py-3 flex flex-col gap-1">
+      <nav className="flex-1 overflow-y-auto px-3 py-4 flex flex-col gap-0.5">
         {activeSiteId && (
           <>
             <NavItem to={`/dashboard`} icon={LayoutDashboard} label="Dashboard" />
@@ -178,18 +178,18 @@ export function Sidebar() {
       </nav>
 
       {/* Footer */}
-      <div className="px-3 py-3 border-t border-[var(--border-subtle)] flex items-center gap-2">
+      <div className="px-3 py-3.5 border-t border-[var(--border-subtle)] flex items-center gap-2">
         <button
           onClick={handleLock}
           title="Lock app (Ctrl+L)"
-          className="flex items-center gap-2.5 px-3 py-2.5 rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors flex-1 text-sm"
+          className="flex items-center gap-2.5 px-3 py-3 rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors flex-1 text-sm"
         >
           <Lock size={16} />
           Lock
         </button>
         <Link
           to="/settings/app"
-          className="p-2.5 rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors"
+          className="p-3 rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors"
           title="Preferences"
         >
           <Settings size={16} />

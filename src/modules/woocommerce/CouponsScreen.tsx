@@ -66,7 +66,7 @@ export function CouponsScreen() {
   return (
     <AppShell title="Coupons">
       <div className="flex flex-col h-full">
-        <div className="flex items-center gap-3 px-6 py-3.5 border-b border-[var(--border-subtle)]">
+        <div className="flex items-center gap-3 px-6 py-4 border-b border-[var(--border-subtle)]">
           <div className="relative flex-1 max-w-sm">
             <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
             <input
@@ -94,30 +94,30 @@ export function CouponsScreen() {
           {couponsQ.isLoading ? (
             <SkeletonTable rows={8} cols={5} />
           ) : couponsQ.isError ? (
-            <div className="p-10 text-center">
-              <p className="text-[var(--status-red)] text-base mb-3">Failed to load coupons</p>
+            <div className="p-12 text-center">
+              <p className="text-[var(--status-red)] text-base mb-4">Failed to load coupons</p>
               <Button variant="ghost" size="sm" icon={<RefreshCw size={14} />} onClick={() => couponsQ.refetch()}>Retry</Button>
             </div>
           ) : items.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-24">
-              <Tag size={44} className="text-[var(--text-muted)] mb-3" />
+            <div className="flex flex-col items-center justify-center py-28">
+              <Tag size={44} className="text-[var(--text-muted)] mb-4" />
               <p className="text-[var(--text-secondary)] text-base">No coupons found</p>
             </div>
           ) : (
             <table className="w-full">
               <thead className="sticky top-0 z-10 bg-[var(--bg-secondary)]">
                 <tr className="border-b border-[var(--border-subtle)]">
-                  <th className="w-12 px-5 py-3.5">
+                  <th className="w-12 px-5 py-4">
                     <input type="checkbox" checked={selected.size === items.length && items.length > 0}
                       onChange={() => selected.size === items.length ? setSelected(new Set()) : setSelected(new Set(items.map((c) => c.id)))}
                       className="w-4 h-4 accent-white cursor-pointer" />
                   </th>
-                  <th className="text-left px-5 py-3.5 text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide">Code</th>
-                  <th className="text-left px-5 py-3.5 text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide">Discount</th>
-                  <th className="text-left px-5 py-3.5 text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide">Type</th>
-                  <th className="text-right px-5 py-3.5 text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide">Usage</th>
-                  <th className="text-left px-5 py-3.5 text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide">Expires</th>
-                  <th className="text-right px-5 py-3.5 text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide">Actions</th>
+                  <th className="text-left px-5 py-4 text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">Code</th>
+                  <th className="text-left px-5 py-4 text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">Discount</th>
+                  <th className="text-left px-5 py-4 text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">Type</th>
+                  <th className="text-right px-5 py-4 text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">Usage</th>
+                  <th className="text-left px-5 py-4 text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">Expires</th>
+                  <th className="text-right px-5 py-4 text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">Actions</th>
                 </tr>
               </thead>
               <tbody>

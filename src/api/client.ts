@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { parseWpError } from "../lib/utils";
 import { debugLog } from "../lib/debug";
+import { useSessionStore } from "../store/session";
 import type { WPSite, PaginatedResponse } from "../types/wordpress";
 
 export interface WpRequestOptions {
@@ -11,9 +12,45 @@ export interface WpRequestOptions {
   queryParams?: Array<[string, string]>;
 }
 
+/** Returns true if the error message indicates a missing / lost keychain credential */
+function isCredentialMissingError(msg: string): boolean {
+  return (
+    msg.includes("matching entry") ||
+    msg.includes("No matching entry") ||
+    msg.includes("Failed to read credential")
+  );
+}
+
+/** Fetch the Rust-side credential/lock diagnostic snapshot and log it */
+async function logCredentialDiagnostics(siteId: string) {
+  try {
+    const diag = await invoke<{
+      isLocked: boolean;
+      cacheSize: number;
+      credentials: Array<{ siteId: string; inMemoryCache: boolean; inOsKeychain: boolean; keychainKey: string }>;
+      service: string;
+    }>("get_app_diagnostics");
+
+    const siteShort = siteId.slice(0, 8);
+    const match = diag.credentials.find((c) => c.siteId.startsWith(siteShort));
+
+    debugLog.warn(
+      `DIAG locked=${diag.isLocked} cacheSize=${diag.cacheSize} ` +
+      `siteId=${siteShort}... ` +
+      (match
+        ? `inCache=${match.inMemoryCache} inKeychain=${match.inOsKeychain} key=${match.keychainKey}`
+        : `siteId NOT in cache (cached IDs: [${diag.credentials.map((c) => c.siteId).join(", ")}])`
+      )
+    );
+  } catch (e) {
+    debugLog.warn(`DIAG call failed: ${parseWpError(e)}`);
+  }
+}
+
 /** All WP REST API calls go through this single function */
 export async function wpRequest<T = unknown>(opts: WpRequestOptions): Promise<T> {
-  debugLog.debug(`WP ${opts.method} ${opts.endpoint} [site: ${opts.site.id.slice(0, 8)}...]`);
+  const siteShort = opts.site.id.slice(0, 8);
+  debugLog.debug(`WP ${opts.method} ${opts.endpoint} [site: ${siteShort}... url: ${opts.site.url} user: ${opts.site.username}]`);
   try {
     const result = await invoke<T>("wp_request", {
       siteId: opts.site.id,
@@ -28,6 +65,11 @@ export async function wpRequest<T = unknown>(opts: WpRequestOptions): Promise<T>
   } catch (error) {
     const msg = parseWpError(error);
     debugLog.error(`WP ${opts.method} ${opts.endpoint} FAILED: ${msg}`);
+    if (isCredentialMissingError(msg)) {
+      await logCredentialDiagnostics(opts.site.id);
+      // Trigger the in-app recovery modal so user can re-enter their App Password
+      useSessionStore.getState().setReAuthNeeded(opts.site.id);
+    }
     throw new Error(msg);
   }
 }
@@ -36,7 +78,8 @@ export async function wpRequest<T = unknown>(opts: WpRequestOptions): Promise<T>
 export async function wpRequestPaginated<T = unknown>(
   opts: WpRequestOptions
 ): Promise<PaginatedResponse<T>> {
-  debugLog.debug(`WP ${opts.method} ${opts.endpoint} (paginated) [site: ${opts.site.id.slice(0, 8)}...]`);
+  const siteShort = opts.site.id.slice(0, 8);
+  debugLog.debug(`WP ${opts.method} ${opts.endpoint} (paginated) [site: ${siteShort}... url: ${opts.site.url} user: ${opts.site.username}]`);
   try {
     const result = await invoke<{ data: T[]; total: number; totalPages: number }>(
       "wp_request_with_headers",
@@ -54,6 +97,10 @@ export async function wpRequestPaginated<T = unknown>(
   } catch (error) {
     const msg = parseWpError(error);
     debugLog.error(`WP ${opts.method} ${opts.endpoint} (paginated) FAILED: ${msg}`);
+    if (isCredentialMissingError(msg)) {
+      await logCredentialDiagnostics(opts.site.id);
+      useSessionStore.getState().setReAuthNeeded(opts.site.id);
+    }
     throw new Error(msg);
   }
 }
@@ -114,12 +161,40 @@ export const auth = {
 
 // Keychain commands
 export const keychain = {
-  store: (siteId: string, appPassword: string) => {
+  store: async (siteId: string, appPassword: string) => {
     debugLog.info(`Keychain: storing credential for siteId ${siteId.slice(0, 8)}...`);
-    return invoke<void>("store_credential", { siteId, appPassword });
+    try {
+      await invoke<void>("store_credential", { siteId, appPassword });
+      debugLog.info(`Keychain: store OK for ${siteId.slice(0, 8)}...`);
+    } catch (e) {
+      const msg = parseWpError(e);
+      debugLog.error(`Keychain: store FAILED for ${siteId.slice(0, 8)}...: ${msg}`);
+      throw new Error(msg);
+    }
   },
   delete: (siteId: string) => {
     debugLog.info(`Keychain: deleting credential for siteId ${siteId.slice(0, 8)}...`);
     return invoke<void>("delete_credential", { siteId });
   },
 };
+
+/** Fetch and log a full credential/lock diagnostic snapshot from Rust. */
+export async function diagnoseCredentials(): Promise<void> {
+  try {
+    const diag = await invoke<{
+      isLocked: boolean;
+      cacheSize: number;
+      credentials: Array<{ siteId: string; inMemoryCache: boolean; inOsKeychain: boolean; keychainKey: string }>;
+      service: string;
+    }>("get_app_diagnostics");
+    debugLog.info(
+      `DIAG SNAPSHOT: locked=${diag.isLocked} cacheSize=${diag.cacheSize} service=${diag.service}` +
+      (diag.credentials.length
+        ? `\n  credentials: ${diag.credentials.map((c) => `${c.siteId} cache=${c.inMemoryCache} keychain=${c.inOsKeychain} key=${c.keychainKey}`).join("\n  ")}`
+        : "\n  no credentials in cache"
+      )
+    );
+  } catch (e) {
+    debugLog.warn(`diagnoseCredentials failed: ${parseWpError(e)}`);
+  }
+}

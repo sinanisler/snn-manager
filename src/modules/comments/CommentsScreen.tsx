@@ -114,12 +114,12 @@ export function CommentsScreen() {
     <AppShell title="Comments">
       <div className="flex flex-col h-full">
         {/* Tabs */}
-        <div className="flex items-center gap-0.5 px-6 pt-4 border-b border-[var(--border-subtle)]">
+        <div className="flex items-center gap-1 px-6 pt-5 pb-0 border-b border-[var(--border-subtle)]">
           {filterTabs.map((tab) => (
             <button
               key={tab.value}
               onClick={() => { setFilter(tab.value); setPage(1); }}
-              className={`px-4 py-2.5 text-sm rounded-t-md transition-colors border-b-2 -mb-px ${
+              className={`px-4 py-3 text-sm rounded-t-md transition-colors border-b-2 -mb-px ${
                 filter === tab.value
                   ? "text-[var(--text-primary)] border-[var(--text-primary)] font-medium"
                   : "text-[var(--text-muted)] border-transparent hover:text-[var(--text-primary)]"
@@ -131,7 +131,7 @@ export function CommentsScreen() {
         </div>
 
         {/* Toolbar */}
-        <div className="flex items-center gap-3 px-6 py-3.5 border-b border-[var(--border-subtle)]">
+        <div className="flex items-center gap-3 px-6 py-4 border-b border-[var(--border-subtle)]">
           <div className="relative flex-1 max-w-sm">
             <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
             <input
@@ -178,14 +178,14 @@ export function CommentsScreen() {
           {commentsQ.isLoading ? (
             <SkeletonTable rows={8} cols={4} />
           ) : commentsQ.isError ? (
-            <div className="p-10 text-center">
-              <p className="text-[var(--status-red)] text-base mb-3">Failed to load comments</p>
+            <div className="p-12 text-center">
+              <p className="text-[var(--status-red)] text-base mb-4">Failed to load comments</p>
               <Button variant="ghost" size="sm" icon={<RefreshCw size={14} />} onClick={() => commentsQ.refetch()}>
                 Retry
               </Button>
             </div>
           ) : items.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-24">
+            <div className="flex flex-col items-center justify-center py-28">
               <MessageCircle size={44} className="text-[var(--text-muted)] mb-4" />
               <p className="text-[var(--text-secondary)] text-base">No comments found</p>
             </div>
@@ -193,7 +193,7 @@ export function CommentsScreen() {
             <table className="w-full">
               <thead className="sticky top-0 z-10 bg-[var(--bg-secondary)]">
                 <tr className="border-b border-[var(--border-subtle)]">
-                  <th className="w-12 px-5 py-3.5">
+                  <th className="w-12 px-5 py-4">
                     <input
                       type="checkbox"
                       checked={selected.size === items.length && items.length > 0}
@@ -201,11 +201,11 @@ export function CommentsScreen() {
                       className="accent-white cursor-pointer w-4 h-4"
                     />
                   </th>
-                  <th className="text-left px-5 py-3.5 text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide">Author</th>
-                  <th className="text-left px-5 py-3.5 text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide">Comment</th>
-                  <th className="text-left px-5 py-3.5 text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide">Status</th>
-                  <th className="text-left px-5 py-3.5 text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide">Date</th>
-                  <th className="text-right px-5 py-3.5 text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide">Actions</th>
+                  <th className="text-left px-5 py-4 text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">Author</th>
+                  <th className="text-left px-5 py-4 text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">Comment</th>
+                  <th className="text-left px-5 py-4 text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">Status</th>
+                  <th className="text-left px-5 py-4 text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">Date</th>
+                  <th className="text-right px-5 py-4 text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">Actions</th>
                 </tr>
               </thead>
               <tbody>

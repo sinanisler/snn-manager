@@ -130,10 +130,10 @@ export function DashboardScreen() {
               <table className="w-full">
                 <thead>
                   <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-secondary)]">
-                    <th className="text-left px-5 py-3 text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide">Title</th>
-                    <th className="text-left px-5 py-3 text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide">Status</th>
-                    <th className="text-left px-5 py-3 text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide">Date</th>
-                    <th className="text-right px-5 py-3 text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide">Actions</th>
+                    <th className="text-left px-5 py-3.5 text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">Title</th>
+                    <th className="text-left px-5 py-3.5 text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">Status</th>
+                    <th className="text-left px-5 py-3.5 text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">Date</th>
+                    <th className="text-right px-5 py-3.5 text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">Actions</th>
                   </tr>
                 </thead>
                 <tbody>

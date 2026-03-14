@@ -82,12 +82,12 @@ export function OrdersScreen() {
     <AppShell title="Orders">
       <div className="flex h-full overflow-hidden">
         <div className="flex-1 flex flex-col overflow-hidden">
-          <div className="flex items-center gap-0.5 px-6 pt-4 border-b border-[var(--border-subtle)] overflow-x-auto">
+          <div className="flex items-center gap-1 px-6 pt-5 pb-0 border-b border-[var(--border-subtle)] overflow-x-auto">
             {statusTabs.map((tab) => (
               <button
                 key={tab.value}
                 onClick={() => { setStatusFilter(tab.value); setPage(1); }}
-                className={`px-4 py-2.5 text-sm whitespace-nowrap rounded-t-md transition-colors border-b-2 -mb-px ${
+                className={`px-4 py-3 text-sm whitespace-nowrap rounded-t-md transition-colors border-b-2 -mb-px ${
                   statusFilter === tab.value
                     ? "text-[var(--text-primary)] border-[var(--text-primary)] font-medium"
                     : "text-[var(--text-muted)] border-transparent hover:text-[var(--text-primary)]"
@@ -98,7 +98,7 @@ export function OrdersScreen() {
             ))}
           </div>
 
-          <div className="flex items-center gap-3 px-6 py-3.5 border-b border-[var(--border-subtle)]">
+          <div className="flex items-center gap-3 px-6 py-4 border-b border-[var(--border-subtle)]">
             <div className="relative flex-1 max-w-sm">
               <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
               <input
@@ -116,26 +116,26 @@ export function OrdersScreen() {
             {ordersQ.isLoading ? (
               <SkeletonTable rows={8} cols={6} />
             ) : ordersQ.isError ? (
-              <div className="p-10 text-center">
-                <p className="text-[var(--status-red)] text-base mb-3">Failed to load orders</p>
+              <div className="p-12 text-center">
+                <p className="text-[var(--status-red)] text-base mb-4">Failed to load orders</p>
                 <Button variant="ghost" size="sm" icon={<RefreshCw size={14} />} onClick={() => ordersQ.refetch()}>Retry</Button>
               </div>
             ) : items.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-24">
-                <ShoppingCart size={44} className="text-[var(--text-muted)] mb-3" />
+              <div className="flex flex-col items-center justify-center py-28">
+                <ShoppingCart size={44} className="text-[var(--text-muted)] mb-4" />
                 <p className="text-[var(--text-secondary)] text-base">No orders found</p>
               </div>
             ) : (
               <table className="w-full">
                 <thead className="sticky top-0 z-10 bg-[var(--bg-secondary)]">
                   <tr className="border-b border-[var(--border-subtle)]">
-                    <th className="text-left px-5 py-3.5 text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide">Order</th>
-                    <th className="text-left px-5 py-3.5 text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide">Customer</th>
-                    <th className="text-left px-5 py-3.5 text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide">Status</th>
-                    <th className="text-left px-5 py-3.5 text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide">Total</th>
-                    <th className="text-left px-5 py-3.5 text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide">Items</th>
-                    <th className="text-left px-5 py-3.5 text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide">Date</th>
-                    <th className="text-right px-5 py-3.5 text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide">Actions</th>
+                    <th className="text-left px-5 py-4 text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">Order</th>
+                    <th className="text-left px-5 py-4 text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">Customer</th>
+                    <th className="text-left px-5 py-4 text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">Status</th>
+                    <th className="text-left px-5 py-4 text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">Total</th>
+                    <th className="text-left px-5 py-4 text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">Items</th>
+                    <th className="text-left px-5 py-4 text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">Date</th>
+                    <th className="text-right px-5 py-4 text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -196,14 +196,14 @@ export function OrdersScreen() {
               <button onClick={() => setDetail(null)} className="text-[var(--text-muted)] hover:text-[var(--text-primary)]"><X size={16} /></button>
             </div>
 
-            <div className="space-y-1.5 text-sm">
+            <div className="space-y-2 text-sm">
               <div className="flex justify-between"><span className="text-[var(--text-muted)]">Status</span><Badge variant={ORDER_STATUS_VARIANT[detail.status] ?? "default"}>{detail.status}</Badge></div>
               <div className="flex justify-between"><span className="text-[var(--text-muted)]">Date</span><span className="text-[var(--text-secondary)]">{formatRelativeTime(detail.date_created)}</span></div>
               <div className="flex justify-between"><span className="text-[var(--text-muted)]">Payment</span><span className="text-[var(--text-secondary)]">{detail.payment_method_title || "–"}</span></div>
             </div>
 
             <div>
-              <p className="text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide mb-2">Customer</p>
+              <p className="text-sm font-medium text-[var(--text-muted)] uppercase tracking-wider mb-3">Customer</p>
               <p className="text-sm text-[var(--text-primary)]">{detail.billing.first_name} {detail.billing.last_name}</p>
               <p className="text-sm text-[var(--text-muted)]">{detail.billing.email}</p>
               <p className="text-sm text-[var(--text-muted)] mt-1">
@@ -212,8 +212,8 @@ export function OrdersScreen() {
             </div>
 
             <div>
-              <p className="text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide mb-2">Items</p>
-              <div className="space-y-2">
+              <p className="text-sm font-medium text-[var(--text-muted)] uppercase tracking-wider mb-3">Items</p>
+              <div className="space-y-3">
                 {detail.line_items.map((item) => (
                   <div key={item.id} className="flex justify-between text-sm">
                     <span className="text-[var(--text-secondary)]">{item.name} × {item.quantity}</span>
@@ -223,15 +223,15 @@ export function OrdersScreen() {
               </div>
             </div>
 
-            <div className="pt-2 border-t border-[var(--border-subtle)]">
+            <div className="pt-3 border-t border-[var(--border-subtle)]">
               <div className="flex justify-between text-sm font-semibold">
                 <span className="text-[var(--text-primary)]">Total</span>
                 <span className="text-[var(--text-primary)]">{formatCurrency(Number(detail.total))} {detail.currency}</span>
               </div>
             </div>
 
-            <div className="space-y-1">
-              <p className="text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide mb-1">Change Status</p>
+            <div className="space-y-2">
+              <p className="text-sm font-medium text-[var(--text-muted)] uppercase tracking-wider mb-3">Change Status</p>
               {["pending", "processing", "on-hold", "completed", "cancelled"].map((s) => (
                 <Button
                   key={s}

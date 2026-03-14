@@ -1,5 +1,6 @@
 import { Sidebar } from "./Sidebar";
 import { Topbar } from "./Topbar";
+import { CredentialRecoveryModal } from "../ui/CredentialRecoveryModal";
 
 interface AppShellProps {
   title?: string;
@@ -16,6 +17,8 @@ export function AppShell({ title, actions, children }: AppShellProps) {
         <main className="flex-1 overflow-y-auto">{children}</main>
         <StatusBar />
       </div>
+      {/* Credential recovery overlay — shown when OS keychain entry is missing */}
+      <CredentialRecoveryModal />
     </div>
   );
 }

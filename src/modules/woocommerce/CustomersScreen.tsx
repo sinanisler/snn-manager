@@ -44,7 +44,7 @@ export function CustomersScreen() {
   return (
     <AppShell title="Customers">
       <div className="flex flex-col h-full">
-        <div className="flex items-center gap-3 px-6 py-3.5 border-b border-[var(--border-subtle)]">
+        <div className="flex items-center gap-3 px-6 py-4 border-b border-[var(--border-subtle)]">
           <div className="relative flex-1 max-w-sm">
             <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
             <input
@@ -62,25 +62,25 @@ export function CustomersScreen() {
           {customersQ.isLoading ? (
             <SkeletonTable rows={8} cols={5} />
           ) : customersQ.isError ? (
-            <div className="p-10 text-center">
-              <p className="text-[var(--status-red)] text-base mb-3">Failed to load customers</p>
+            <div className="p-12 text-center">
+              <p className="text-[var(--status-red)] text-base mb-4">Failed to load customers</p>
               <Button variant="ghost" size="sm" icon={<RefreshCw size={14} />} onClick={() => customersQ.refetch()}>Retry</Button>
             </div>
           ) : items.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-24">
-              <Users size={44} className="text-[var(--text-muted)] mb-3" />
+            <div className="flex flex-col items-center justify-center py-28">
+              <Users size={44} className="text-[var(--text-muted)] mb-4" />
               <p className="text-[var(--text-secondary)] text-base">No customers found</p>
             </div>
           ) : (
             <table className="w-full">
               <thead className="sticky top-0 z-10 bg-[var(--bg-secondary)]">
                 <tr className="border-b border-[var(--border-subtle)]">
-                  <th className="text-left px-5 py-3.5 text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide">Customer</th>
-                  <th className="text-left px-5 py-3.5 text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide">Email</th>
-                  <th className="text-left px-5 py-3.5 text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide">Location</th>
-                  <th className="text-right px-5 py-3.5 text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide">Orders</th>
-                  <th className="text-right px-5 py-3.5 text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide">Total Spent</th>
-                  <th className="text-left px-5 py-3.5 text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide">Registered</th>
+                  <th className="text-left px-5 py-4 text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">Customer</th>
+                  <th className="text-left px-5 py-4 text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">Email</th>
+                  <th className="text-left px-5 py-4 text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">Location</th>
+                  <th className="text-right px-5 py-4 text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">Orders</th>
+                  <th className="text-right px-5 py-4 text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">Total Spent</th>
+                  <th className="text-left px-5 py-4 text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">Registered</th>
                 </tr>
               </thead>
               <tbody>

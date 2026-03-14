@@ -155,7 +155,7 @@ export function TaxonomyScreen({ type }: TaxonomyScreenProps) {
         {/* Table */}
         <div className="flex-1 flex flex-col overflow-hidden">
           {/* Toolbar */}
-          <div className="flex items-center gap-3 px-6 py-3.5 border-b border-[var(--border-subtle)]">
+          <div className="flex items-center gap-3 px-6 py-4 border-b border-[var(--border-subtle)]">
             <div className="relative flex-1 max-w-sm">
               <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
               <input
@@ -183,14 +183,14 @@ export function TaxonomyScreen({ type }: TaxonomyScreenProps) {
             {termsQ.isLoading ? (
               <SkeletonTable rows={8} cols={4} />
             ) : termsQ.isError ? (
-              <div className="p-10 text-center">
-                <p className="text-[var(--status-red)] text-base mb-3">Failed to load {type}</p>
+              <div className="p-12 text-center">
+                <p className="text-[var(--status-red)] text-base mb-4">Failed to load {type}</p>
                 <Button variant="ghost" size="sm" icon={<RefreshCw size={14} />} onClick={() => termsQ.refetch()}>Retry</Button>
               </div>
             ) : items.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-24">
+              <div className="flex flex-col items-center justify-center py-28">
                 <Icon size={44} className="text-[var(--text-muted)] mb-4" />
-                <p className="text-[var(--text-secondary)] text-base mb-5">No {type} found</p>
+                <p className="text-[var(--text-secondary)] text-base mb-6">No {type} found</p>
                 <Button variant="primary" size="sm" onClick={() => { setForm(EMPTY_FORM); setEditId(null); setShowForm(true); }}>
                   Create {label}
                 </Button>
@@ -199,7 +199,7 @@ export function TaxonomyScreen({ type }: TaxonomyScreenProps) {
               <table className="w-full">
                 <thead className="sticky top-0 z-10 bg-[var(--bg-secondary)]">
                   <tr className="border-b border-[var(--border-subtle)]">
-                    <th className="w-12 px-5 py-3.5">
+                    <th className="w-12 px-5 py-4">
                       <input
                         type="checkbox"
                         checked={selected.size === items.length && items.length > 0}
@@ -207,13 +207,13 @@ export function TaxonomyScreen({ type }: TaxonomyScreenProps) {
                         className="accent-white cursor-pointer w-4 h-4"
                       />
                     </th>
-                    <th className="text-left px-5 py-3.5 text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide">Name</th>
-                    <th className="text-left px-5 py-3.5 text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide">Slug</th>
+                    <th className="text-left px-5 py-4 text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">Name</th>
+                    <th className="text-left px-5 py-4 text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">Slug</th>
                     {type === "categories" && (
-                      <th className="text-left px-5 py-3.5 text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide">Parent</th>
+                      <th className="text-left px-5 py-4 text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">Parent</th>
                     )}
-                    <th className="text-right px-5 py-3.5 text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide">Posts</th>
-                    <th className="text-right px-5 py-3.5 text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide">Actions</th>
+                    <th className="text-right px-5 py-4 text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">Posts</th>
+                    <th className="text-right px-5 py-4 text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">Actions</th>
                   </tr>
                 </thead>
                 <tbody>

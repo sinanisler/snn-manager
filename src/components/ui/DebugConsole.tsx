@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
-import { Terminal, X, Copy, Trash2, Check } from "lucide-react";
-import { debugLog, type LogEntry } from "../../lib/debug";
+import { Terminal, X, Copy, Trash2, Check, Activity } from "lucide-react";
+import { debugLog, type LogEntry, type LogLevel } from "../../lib/debug";
+import { diagnoseCredentials } from "../../api/client";
 
 const LEVEL_COLORS: Record<string, string> = {
   info:  "text-[var(--text-secondary)]",
@@ -28,6 +29,8 @@ export function DebugConsole() {
   const [open, setOpen] = useState(false);
   const [entries, setEntries] = useState<LogEntry[]>(() => debugLog.getEntries());
   const [copied, setCopied] = useState(false);
+  const [filter, setFilter] = useState<LogLevel | "all">("all");
+  const [diagLoading, setDiagLoading] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
 
   // React to new log entries
@@ -59,6 +62,26 @@ export function DebugConsole() {
     debugLog.clear();
   }, []);
 
+  const handleDiag = useCallback(async () => {
+    setDiagLoading(true);
+    await diagnoseCredentials();
+    setDiagLoading(false);
+    if (!open) setOpen(true);
+  }, [open]);
+
+  const errorCount = entries.filter((e) => e.level === "error").length;
+  const warnCount = entries.filter((e) => e.level === "warn").length;
+
+  const FILTER_TABS: Array<{ key: LogLevel | "all"; label: string }> = [
+    { key: "all", label: "All" },
+    { key: "error", label: `ERR${errorCount > 0 ? ` (${errorCount})` : ""}` },
+    { key: "warn", label: `WARN${warnCount > 0 ? ` (${warnCount})` : ""}` },
+    { key: "debug", label: "DBG" },
+    { key: "info", label: "INFO" },
+  ];
+
+  const visibleEntries = filter === "all" ? entries : entries.filter((e) => e.level === filter);
+
   return (
     <>
       {/* Toggle button — fixed bottom-right */}
@@ -74,14 +97,15 @@ export function DebugConsole() {
       >
         <Terminal size={12} />
         <span>debug</span>
-        {entries.length > 0 && !open && (
+        {!open && errorCount > 0 && (
+          <span className="min-w-[16px] h-[16px] px-1 rounded-full bg-[var(--status-red)] text-white text-[10px] flex items-center justify-center font-bold leading-none">
+            {errorCount > 99 ? "99+" : errorCount}
+          </span>
+        )}
+        {!open && errorCount === 0 && entries.length > 0 && (
           <span
             className={`w-1.5 h-1.5 rounded-full ${
-              entries.some((e) => e.level === "error")
-                ? "bg-[var(--status-red)]"
-                : entries.some((e) => e.level === "warn")
-                ? "bg-[var(--status-amber)]"
-                : "bg-[var(--status-green)]"
+              warnCount > 0 ? "bg-[var(--status-amber)]" : "bg-[var(--status-green)]"
             }`}
           />
         )}
@@ -92,8 +116,8 @@ export function DebugConsole() {
         <div
           className="fixed bottom-10 right-3 z-50 flex flex-col"
           style={{
-            width: "min(680px, calc(100vw - 24px))",
-            height: "min(360px, calc(100vh - 60px))",
+            width: "min(740px, calc(100vw - 24px))",
+            height: "min(400px, calc(100vh - 60px))",
             boxShadow: "0 4px 24px rgba(0,0,0,0.5)",
           }}
         >
@@ -105,6 +129,16 @@ export function DebugConsole() {
               <span className="text-[var(--text-muted)]">— {entries.length} entries</span>
             </div>
             <div className="flex items-center gap-1">
+              {/* Diagnose button */}
+              <button
+                onClick={handleDiag}
+                disabled={diagLoading}
+                title="Dump credential/lock diagnostics to log"
+                className="flex items-center gap-1 px-2 py-0.5 rounded text-xs text-[var(--text-muted)] hover:text-[var(--status-blue)] hover:bg-[var(--bg-hover)] transition-colors disabled:opacity-50"
+              >
+                <Activity size={11} />
+                <span>{diagLoading ? "…" : "Diag"}</span>
+              </button>
               {/* Copy all */}
               <button
                 onClick={handleCopy}
@@ -134,12 +168,42 @@ export function DebugConsole() {
             </div>
           </div>
 
+          {/* Filter tabs */}
+          <div className="flex items-center gap-0.5 px-2 py-1 bg-[var(--bg-secondary)] border-x border-[var(--border-default)] shrink-0">
+            {FILTER_TABS.map((tab) => (
+              <button
+                key={tab.key}
+                onClick={() => setFilter(tab.key)}
+                className={`px-2 py-0.5 rounded text-xs font-mono transition-colors ${
+                  filter === tab.key
+                    ? tab.key === "error"
+                      ? "bg-[var(--status-red-bg)] text-[var(--status-red)] font-semibold"
+                      : tab.key === "warn"
+                      ? "bg-[var(--status-amber-bg)] text-[var(--status-amber)] font-semibold"
+                      : "bg-[var(--bg-active)] text-[var(--text-primary)] font-semibold"
+                    : tab.key === "error" && errorCount > 0
+                    ? "text-[var(--status-red)] hover:bg-[var(--bg-hover)]"
+                    : tab.key === "warn" && warnCount > 0
+                    ? "text-[var(--status-amber)] hover:bg-[var(--bg-hover)]"
+                    : "text-[var(--text-muted)] hover:text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+            <span className="ml-auto text-[10px] text-[var(--text-muted)] font-mono pr-1">
+              {visibleEntries.length}/{entries.length}
+            </span>
+          </div>
+
           {/* Log entries */}
           <div className="flex-1 overflow-y-auto bg-[var(--bg-primary)] border border-[var(--border-default)] rounded-b-lg font-mono text-xs leading-5 px-1">
-            {entries.length === 0 ? (
-              <p className="text-[var(--text-muted)] px-2 py-3">No log entries yet.</p>
+            {visibleEntries.length === 0 ? (
+              <p className="text-[var(--text-muted)] px-2 py-3">
+                {entries.length === 0 ? "No log entries yet." : `No ${filter} entries.`}
+              </p>
             ) : (
-              entries.map((entry) => (
+              visibleEntries.map((entry) => (
                 <div
                   key={entry.id}
                   className={`flex gap-2 px-2 py-0.5 hover:bg-[var(--bg-secondary)] border-b border-[var(--border-subtle)] ${LEVEL_COLORS[entry.level]}`}

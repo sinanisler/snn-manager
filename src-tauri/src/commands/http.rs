@@ -21,8 +21,8 @@ pub async fn wp_request(
         return Err("App is locked — please unlock first".to_string());
     }
 
-    // Read credential from OS keychain (never from JS)
-    let app_password = get_credential(&site_id)?;
+    // Read credential (in-memory cache first, then OS keychain)
+    let app_password = get_credential(&state, &site_id)?;
 
     // Strip spaces from app password (WordPress displays them in groups of 4)
     let clean_password = app_password.replace(' ', "");
@@ -103,7 +103,7 @@ pub async fn wp_request_with_headers(
         return Err("App is locked".to_string());
     }
 
-    let app_password = get_credential(&site_id)?;
+    let app_password = get_credential(&state, &site_id)?;
     let clean_password = app_password.replace(' ', "");
     let credentials = format!("{}:{}", username, clean_password);
     let encoded = base64::Engine::encode(
@@ -209,7 +209,7 @@ pub async fn verify_credentials(
     site_url: String,
     username: String,
 ) -> Result<Value, String> {
-    let app_password = get_credential(&site_id)?;
+    let app_password = get_credential(&state, &site_id)?;
     let clean_password = app_password.replace(' ', "");
     let credentials = format!("{}:{}", username, clean_password);
     let encoded = base64::Engine::encode(
@@ -303,7 +303,7 @@ pub async fn wp_upload_media(
         return Err("App is locked".to_string());
     }
 
-    let app_password = get_credential(&site_id)?;
+    let app_password = get_credential(&state, &site_id)?;
     let clean_password = app_password.replace(' ', "");
     let credentials = format!("{}:{}", username, clean_password);
     let encoded = base64::Engine::encode(

@@ -33,9 +33,9 @@
   --status-purple: #c084fc;
   --status-purple-bg: #1a0f2a;
 
-  --sidebar-width: 240px;
-  --topbar-height: 48px;
-  --statusbar-height: 24px;
+  --sidebar-width: 256px;
+  --topbar-height: 56px;
+  --statusbar-height: 26px;
 
   --radius-sm: 4px;
   --radius-md: 6px;
@@ -84,10 +84,19 @@ html, body, #root {
   background: var(--bg-primary);
   color: var(--text-primary);
   font-family: var(--font-sans);
-  font-size: 14px;
-  line-height: 1.5;
+  font-size: 16px;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
+
+/* Enforce minimum 16px on all interactive text elements */
+input, textarea, select, button {
+  font-size: 16px;
+}
+
+/* Small utility classes can stay smaller, but set a floor for body content */
+.text-xs { font-size: 13px; }
+.text-sm { font-size: 15px; }
 
 /* Scrollbar styling */
 ::-webkit-scrollbar { width: 6px; height: 6px; }

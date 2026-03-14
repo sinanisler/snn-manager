@@ -18,7 +18,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
         {label && (
           <label
             htmlFor={inputId}
-            className="text-xs font-medium text-[var(--text-secondary)] uppercase tracking-wide"
+            className="text-sm font-medium text-[var(--text-secondary)] uppercase tracking-wide"
           >
             {label}
           </label>
@@ -33,13 +33,13 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             ref={ref}
             id={inputId}
             className={cn(
-              "w-full h-9 px-3 rounded-md text-sm bg-[var(--bg-tertiary)] border text-[var(--text-primary)] placeholder:text-[var(--text-muted)]",
+              "w-full h-11 px-4 rounded-md text-base bg-[var(--bg-tertiary)] border text-[var(--text-primary)] placeholder:text-[var(--text-muted)]",
               "transition-all duration-150",
               "focus:outline-none focus:border-[var(--text-primary)] focus:ring-1 focus:ring-[var(--text-primary)]",
               error
                 ? "border-[var(--status-red)] focus:border-[var(--status-red)] focus:ring-[var(--status-red)]"
                 : "border-[var(--border-default)]",
-              icon && "pl-9",
+              icon && "pl-10",
               rightElement && "pr-10",
               className
             )}
@@ -51,8 +51,8 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             </div>
           )}
         </div>
-        {error && <p className="text-xs text-[var(--status-red)]">{error}</p>}
-        {hint && !error && <p className="text-xs text-[var(--text-muted)]">{hint}</p>}
+        {error && <p className="text-sm text-[var(--status-red)]">{error}</p>}
+        {hint && !error && <p className="text-sm text-[var(--text-muted)]">{hint}</p>}
       </div>
     );
   }

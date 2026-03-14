@@ -85,7 +85,7 @@ export function LockScreen() {
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Master password"
               autoFocus
-              className={`w-full h-11 px-4 pr-11 rounded-lg text-sm font-mono bg-[var(--bg-tertiary)] border text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none transition-all ${
+              className={`w-full h-12 px-4 pr-11 rounded-lg text-base font-mono bg-[var(--bg-tertiary)] border text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none transition-all ${
                 error
                   ? "border-[var(--status-red)] focus:border-[var(--status-red)] focus:ring-1 focus:ring-[var(--status-red)]"
                   : "border-[var(--border-default)] focus:border-[var(--text-primary)] focus:ring-1 focus:ring-[var(--text-primary)]"
@@ -102,11 +102,11 @@ export function LockScreen() {
           </div>
 
           {error && (
-            <p className="text-xs text-[var(--status-red)] text-center">{error}</p>
+            <p className="text-sm text-[var(--status-red)] text-center">{error}</p>
           )}
 
           {getDelayWarn() && (
-            <p className="text-xs text-[var(--status-amber)] text-center bg-[var(--status-amber-bg)] px-3 py-2 rounded-md">
+            <p className="text-sm text-[var(--status-amber)] text-center bg-[var(--status-amber-bg)] px-3 py-2 rounded-md">
               {getDelayWarn()}
             </p>
           )}
@@ -122,8 +122,8 @@ export function LockScreen() {
           </Button>
         </form>
 
-        <div className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
-          <Globe size={12} />
+        <div className="flex items-center gap-2 text-sm text-[var(--text-muted)]">
+          <Globe size={14} />
           <span>All data is encrypted on your device</span>
         </div>
       </div>

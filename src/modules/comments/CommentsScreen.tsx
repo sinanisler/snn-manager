@@ -114,14 +114,14 @@ export function CommentsScreen() {
     <AppShell title="Comments">
       <div className="flex flex-col h-full">
         {/* Tabs */}
-        <div className="flex items-center gap-1 px-6 pt-4 border-b border-[var(--border-subtle)]">
+        <div className="flex items-center gap-0.5 px-6 pt-4 border-b border-[var(--border-subtle)]">
           {filterTabs.map((tab) => (
             <button
               key={tab.value}
               onClick={() => { setFilter(tab.value); setPage(1); }}
-              className={`px-3 py-2 text-xs rounded-t-md transition-colors border-b-2 ${
+              className={`px-4 py-2.5 text-sm rounded-t-md transition-colors border-b-2 -mb-px ${
                 filter === tab.value
-                  ? "text-[var(--text-primary)] border-[var(--text-primary)]"
+                  ? "text-[var(--text-primary)] border-[var(--text-primary)] font-medium"
                   : "text-[var(--text-muted)] border-transparent hover:text-[var(--text-primary)]"
               }`}
             >
@@ -131,24 +131,24 @@ export function CommentsScreen() {
         </div>
 
         {/* Toolbar */}
-        <div className="flex items-center gap-3 px-6 py-3 border-b border-[var(--border-subtle)]">
-          <div className="relative flex-1 max-w-xs">
-            <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
+        <div className="flex items-center gap-3 px-6 py-3.5 border-b border-[var(--border-subtle)]">
+          <div className="relative flex-1 max-w-sm">
+            <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
             <input
               type="text"
               placeholder="Search comments…"
               value={search}
               onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-              className="w-full h-8 pl-8 pr-3 rounded-md text-sm bg-[var(--bg-tertiary)] border border-[var(--border-default)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--text-primary)]"
+              className="w-full h-10 pl-10 pr-4 rounded-md text-base bg-[var(--bg-tertiary)] border border-[var(--border-default)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--text-primary)]"
             />
           </div>
-          <span className="text-xs text-[var(--text-muted)]">{total} comments</span>
+          <span className="text-sm text-[var(--text-muted)]">{total} comments</span>
           {selected.size > 0 && (
             <div className="flex items-center gap-2">
               <Button
                 variant="ghost"
                 size="sm"
-                icon={<Check size={13} className="text-[var(--status-green)]" />}
+                icon={<Check size={14} className="text-[var(--status-green)]" />}
                 onClick={() => selected.forEach((id) => updateMutation.mutate({ id, status: "approve" }))}
               >
                 Approve
@@ -156,7 +156,7 @@ export function CommentsScreen() {
               <Button
                 variant="ghost"
                 size="sm"
-                icon={<X size={13} className="text-[var(--status-amber)]" />}
+                icon={<X size={14} className="text-[var(--status-amber)]" />}
                 onClick={() => selected.forEach((id) => updateMutation.mutate({ id, status: "spam" }))}
               >
                 Spam
@@ -164,7 +164,7 @@ export function CommentsScreen() {
               <Button
                 variant="danger"
                 size="sm"
-                icon={<Trash2 size={13} />}
+                icon={<Trash2 size={14} />}
                 onClick={() => { selected.forEach((id) => deleteMutation.mutate(id)); setSelected(new Set()); }}
               >
                 Delete ({selected.size})
@@ -178,34 +178,34 @@ export function CommentsScreen() {
           {commentsQ.isLoading ? (
             <SkeletonTable rows={8} cols={4} />
           ) : commentsQ.isError ? (
-            <div className="p-8 text-center">
-              <p className="text-[var(--status-red)] text-sm mb-2">Failed to load comments</p>
-              <Button variant="ghost" size="sm" icon={<RefreshCw size={13} />} onClick={() => commentsQ.refetch()}>
+            <div className="p-10 text-center">
+              <p className="text-[var(--status-red)] text-base mb-3">Failed to load comments</p>
+              <Button variant="ghost" size="sm" icon={<RefreshCw size={14} />} onClick={() => commentsQ.refetch()}>
                 Retry
               </Button>
             </div>
           ) : items.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-20">
-              <MessageCircle size={40} className="text-[var(--text-muted)] mb-3" />
-              <p className="text-[var(--text-secondary)] text-sm">No comments found</p>
+            <div className="flex flex-col items-center justify-center py-24">
+              <MessageCircle size={44} className="text-[var(--text-muted)] mb-4" />
+              <p className="text-[var(--text-secondary)] text-base">No comments found</p>
             </div>
           ) : (
-            <table className="w-full text-sm">
+            <table className="w-full">
               <thead className="sticky top-0 z-10 bg-[var(--bg-secondary)]">
                 <tr className="border-b border-[var(--border-subtle)]">
-                  <th className="w-10 px-4 py-3">
+                  <th className="w-12 px-5 py-3.5">
                     <input
                       type="checkbox"
                       checked={selected.size === items.length && items.length > 0}
                       onChange={toggleAll}
-                      className="accent-white cursor-pointer"
+                      className="accent-white cursor-pointer w-4 h-4"
                     />
                   </th>
-                  <th className="text-left px-4 py-3 text-xs font-medium text-[var(--text-muted)] uppercase tracking-wide">Author</th>
-                  <th className="text-left px-4 py-3 text-xs font-medium text-[var(--text-muted)] uppercase tracking-wide">Comment</th>
-                  <th className="text-left px-4 py-3 text-xs font-medium text-[var(--text-muted)] uppercase tracking-wide">Status</th>
-                  <th className="text-left px-4 py-3 text-xs font-medium text-[var(--text-muted)] uppercase tracking-wide">Date</th>
-                  <th className="text-right px-4 py-3 text-xs font-medium text-[var(--text-muted)] uppercase tracking-wide">Actions</th>
+                  <th className="text-left px-5 py-3.5 text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide">Author</th>
+                  <th className="text-left px-5 py-3.5 text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide">Comment</th>
+                  <th className="text-left px-5 py-3.5 text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide">Status</th>
+                  <th className="text-left px-5 py-3.5 text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide">Date</th>
+                  <th className="text-right px-5 py-3.5 text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -216,40 +216,40 @@ export function CommentsScreen() {
                       selected.has(comment.id) ? "bg-[var(--accent-muted)]" : ""
                     }`}
                   >
-                    <td className="px-4 py-3 w-10">
+                    <td className="px-5 py-4 w-12">
                       <input
                         type="checkbox"
                         checked={selected.has(comment.id)}
                         onChange={() => toggleSelect(comment.id)}
-                        className="accent-white cursor-pointer"
+                        className="accent-white cursor-pointer w-4 h-4"
                       />
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-5 py-4">
                       <div>
-                        <p className="font-medium text-[var(--text-primary)] text-xs">{comment.author_name}</p>
-                        <p className="text-[var(--text-muted)] text-xs">{comment.author_email}</p>
+                        <p className="font-medium text-[var(--text-primary)] text-sm">{comment.author_name}</p>
+                        <p className="text-[var(--text-muted)] text-sm">{comment.author_email}</p>
                       </div>
                     </td>
-                    <td className="px-4 py-3 max-w-sm">
-                      <p className="text-[var(--text-secondary)] text-xs leading-relaxed line-clamp-2">
+                    <td className="px-5 py-4 max-w-sm">
+                      <p className="text-[var(--text-secondary)] text-sm leading-relaxed line-clamp-2">
                         {truncate(stripHtml(comment.content.rendered), 120)}
                       </p>
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-5 py-4">
                       <Badge variant={comment.status === "approved" ? "green" : comment.status === "spam" ? "red" : "amber"}>
                         {comment.status}
                       </Badge>
                     </td>
-                    <td className="px-4 py-3 text-[var(--text-muted)] text-xs whitespace-nowrap">
+                    <td className="px-5 py-4 text-[var(--text-muted)] text-sm whitespace-nowrap">
                       {formatRelativeTime(comment.date)}
                     </td>
-                    <td className="px-4 py-3 text-right">
+                    <td className="px-5 py-4 text-right">
                       <div className="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                         {comment.status !== "approved" && (
                           <Button
                             variant="ghost"
                             size="sm"
-                            icon={<Check size={13} className="text-[var(--status-green)]" />}
+                            icon={<Check size={14} className="text-[var(--status-green)]" />}
                             onClick={() => updateMutation.mutate({ id: comment.id, status: "approve" })}
                           >
                             Approve
@@ -259,7 +259,7 @@ export function CommentsScreen() {
                           <Button
                             variant="ghost"
                             size="sm"
-                            icon={<X size={13} />}
+                            icon={<X size={14} />}
                             onClick={() => updateMutation.mutate({ id: comment.id, status: "spam" })}
                           >
                             Spam
@@ -271,7 +271,7 @@ export function CommentsScreen() {
                           onClick={() => deleteMutation.mutate(comment.id)}
                           className="text-[var(--status-red)]"
                         >
-                          <Trash2 size={13} />
+                          <Trash2 size={14} />
                         </Button>
                       </div>
                     </td>
@@ -284,8 +284,8 @@ export function CommentsScreen() {
 
         {/* Pagination */}
         {totalPages > 1 && (
-          <div className="flex items-center justify-between px-6 py-3 border-t border-[var(--border-subtle)] bg-[var(--bg-secondary)] shrink-0">
-            <span className="text-xs text-[var(--text-muted)]">Page {page} of {totalPages}</span>
+          <div className="flex items-center justify-between px-6 py-4 border-t border-[var(--border-subtle)] bg-[var(--bg-secondary)] shrink-0">
+            <span className="text-sm text-[var(--text-muted)]">Page {page} of {totalPages}</span>
             <div className="flex items-center gap-2">
               <Button variant="outline" size="sm" onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1} icon={<ChevronLeft size={14} />}>Previous</Button>
               <Button variant="outline" size="sm" onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={page >= totalPages}>Next <ChevronRight size={14} /></Button>

@@ -124,14 +124,14 @@ export function UsersScreen() {
     <AppShell title="Users">
       <div className="flex flex-col h-full">
         {/* Tabs */}
-        <div className="flex items-center gap-1 px-6 pt-4 border-b border-[var(--border-subtle)] overflow-x-auto">
+        <div className="flex items-center gap-0.5 px-6 pt-4 border-b border-[var(--border-subtle)] overflow-x-auto">
           {roleTabs.map((tab) => (
             <button
               key={tab.value}
               onClick={() => { setRoleFilter(tab.value); setPage(1); }}
-              className={`px-3 py-2 text-xs whitespace-nowrap rounded-t-md transition-colors border-b-2 ${
+              className={`px-4 py-2.5 text-sm whitespace-nowrap rounded-t-md transition-colors border-b-2 -mb-px ${
                 roleFilter === tab.value
-                  ? "text-[var(--text-primary)] border-[var(--text-primary)]"
+                  ? "text-[var(--text-primary)] border-[var(--text-primary)] font-medium"
                   : "text-[var(--text-muted)] border-transparent hover:text-[var(--text-primary)]"
               }`}
             >
@@ -141,23 +141,23 @@ export function UsersScreen() {
         </div>
 
         {/* Toolbar */}
-        <div className="flex items-center gap-3 px-6 py-3 border-b border-[var(--border-subtle)]">
-          <div className="relative flex-1 max-w-xs">
-            <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
+        <div className="flex items-center gap-3 px-6 py-3.5 border-b border-[var(--border-subtle)]">
+          <div className="relative flex-1 max-w-sm">
+            <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
             <input
               type="text"
               placeholder="Search users…"
               value={search}
               onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-              className="w-full h-8 pl-8 pr-3 rounded-md text-sm bg-[var(--bg-tertiary)] border border-[var(--border-default)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--text-primary)]"
+              className="w-full h-10 pl-10 pr-4 rounded-md text-base bg-[var(--bg-tertiary)] border border-[var(--border-default)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--text-primary)]"
             />
           </div>
-          <span className="text-xs text-[var(--text-muted)]">{total} users</span>
+          <span className="text-sm text-[var(--text-muted)]">{total} users</span>
           {selected.size > 0 && (
             <Button
               variant="danger"
               size="sm"
-              icon={<Trash2 size={13} />}
+              icon={<Trash2 size={14} />}
               onClick={() => { selected.forEach((id) => deleteMutation.mutate(id)); setSelected(new Set()); }}
             >
               Delete ({selected.size})
@@ -170,32 +170,32 @@ export function UsersScreen() {
           {usersQ.isLoading ? (
             <SkeletonTable rows={8} cols={5} />
           ) : usersQ.isError ? (
-            <div className="p-8 text-center">
-              <p className="text-[var(--status-red)] text-sm mb-2">Failed to load users</p>
-              <Button variant="ghost" size="sm" icon={<RefreshCw size={13} />} onClick={() => usersQ.refetch()}>Retry</Button>
+            <div className="p-10 text-center">
+              <p className="text-[var(--status-red)] text-base mb-3">Failed to load users</p>
+              <Button variant="ghost" size="sm" icon={<RefreshCw size={14} />} onClick={() => usersQ.refetch()}>Retry</Button>
             </div>
           ) : items.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-20">
-              <Users size={40} className="text-[var(--text-muted)] mb-3" />
-              <p className="text-[var(--text-secondary)] text-sm">No users found</p>
+            <div className="flex flex-col items-center justify-center py-24">
+              <Users size={44} className="text-[var(--text-muted)] mb-4" />
+              <p className="text-[var(--text-secondary)] text-base">No users found</p>
             </div>
           ) : (
-            <table className="w-full text-sm">
+            <table className="w-full">
               <thead className="sticky top-0 z-10 bg-[var(--bg-secondary)]">
                 <tr className="border-b border-[var(--border-subtle)]">
-                  <th className="w-10 px-4 py-3">
+                  <th className="w-12 px-5 py-3.5">
                     <input
                       type="checkbox"
                       checked={selected.size === items.length && items.length > 0}
                       onChange={() => selected.size === items.length ? setSelected(new Set()) : setSelected(new Set(items.map((u) => u.id)))}
-                      className="accent-white cursor-pointer"
+                      className="accent-white cursor-pointer w-4 h-4"
                     />
                   </th>
-                  <th className="text-left px-4 py-3 text-xs font-medium text-[var(--text-muted)] uppercase tracking-wide">User</th>
-                  <th className="text-left px-4 py-3 text-xs font-medium text-[var(--text-muted)] uppercase tracking-wide">Role</th>
-                  <th className="text-left px-4 py-3 text-xs font-medium text-[var(--text-muted)] uppercase tracking-wide">Email</th>
-                  <th className="text-left px-4 py-3 text-xs font-medium text-[var(--text-muted)] uppercase tracking-wide">Registered</th>
-                  <th className="text-right px-4 py-3 text-xs font-medium text-[var(--text-muted)] uppercase tracking-wide">Actions</th>
+                  <th className="text-left px-5 py-3.5 text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide">User</th>
+                  <th className="text-left px-5 py-3.5 text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide">Role</th>
+                  <th className="text-left px-5 py-3.5 text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide">Email</th>
+                  <th className="text-left px-5 py-3.5 text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide">Registered</th>
+                  <th className="text-right px-5 py-3.5 text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -206,48 +206,48 @@ export function UsersScreen() {
                       selected.has(user.id) ? "bg-[var(--accent-muted)]" : ""
                     }`}
                   >
-                    <td className="px-4 py-3 w-10">
+                    <td className="px-5 py-4 w-12">
                       <input
                         type="checkbox"
                         checked={selected.has(user.id)}
                         onChange={() => toggleSelect(user.id)}
-                        className="accent-white cursor-pointer"
+                        className="accent-white cursor-pointer w-4 h-4"
                       />
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-5 py-4">
                       <div className="flex items-center gap-3">
                         {user.avatar_urls?.["48"] ? (
                           <img
                             src={user.avatar_urls["48"]}
                             alt={user.name}
-                            className="w-8 h-8 rounded-full object-cover"
+                            className="w-9 h-9 rounded-full object-cover"
                           />
                         ) : (
-                          <div className="w-8 h-8 rounded-full bg-[var(--bg-tertiary)] flex items-center justify-center text-xs font-bold text-[var(--text-muted)]">
+                          <div className="w-9 h-9 rounded-full bg-[var(--bg-tertiary)] flex items-center justify-center text-sm font-bold text-[var(--text-muted)]">
                             {user.name.charAt(0).toUpperCase()}
                           </div>
                         )}
                         <div>
-                          <p className="font-medium text-[var(--text-primary)] text-xs">{user.name}</p>
-                          <p className="text-[var(--text-muted)] text-xs">@{user.slug}</p>
+                          <p className="font-medium text-[var(--text-primary)] text-sm">{user.name}</p>
+                          <p className="text-[var(--text-muted)] text-sm">@{user.slug}</p>
                         </div>
                       </div>
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-5 py-4">
                       {(user.roles ?? []).map((r) => (
                         <Badge key={r} variant={ROLE_COLORS[r] ?? "default"}>{r}</Badge>
                       ))}
                     </td>
-                    <td className="px-4 py-3 text-[var(--text-secondary)] text-xs">{user.email}</td>
-                    <td className="px-4 py-3 text-[var(--text-muted)] text-xs whitespace-nowrap">
+                    <td className="px-5 py-4 text-[var(--text-secondary)] text-sm">{user.email}</td>
+                    <td className="px-5 py-4 text-[var(--text-muted)] text-sm whitespace-nowrap">
                       {user.registered_date ? formatRelativeTime(user.registered_date) : "–"}
                     </td>
-                    <td className="px-4 py-3 text-right">
+                    <td className="px-5 py-4 text-right">
                       <div className="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                         <Button
                           variant="ghost"
                           size="sm"
-                          icon={<Shield size={13} />}
+                          icon={<Shield size={14} />}
                           onClick={() => setEditing({ user, role: (user.roles ?? [])[0] ?? "subscriber" })}
                         >
                           Role
@@ -258,7 +258,7 @@ export function UsersScreen() {
                           onClick={() => deleteMutation.mutate(user.id)}
                           className="text-[var(--status-red)]"
                         >
-                          <Trash2 size={13} />
+                          <Trash2 size={14} />
                         </Button>
                       </div>
                     </td>
@@ -271,8 +271,8 @@ export function UsersScreen() {
 
         {/* Pagination */}
         {totalPages > 1 && (
-          <div className="flex items-center justify-between px-6 py-3 border-t border-[var(--border-subtle)] bg-[var(--bg-secondary)] shrink-0">
-            <span className="text-xs text-[var(--text-muted)]">Page {page} of {totalPages}</span>
+          <div className="flex items-center justify-between px-6 py-4 border-t border-[var(--border-subtle)] bg-[var(--bg-secondary)] shrink-0">
+            <span className="text-sm text-[var(--text-muted)]">Page {page} of {totalPages}</span>
             <div className="flex items-center gap-2">
               <Button variant="outline" size="sm" onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1} icon={<ChevronLeft size={14} />}>Previous</Button>
               <Button variant="outline" size="sm" onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={page >= totalPages}>Next <ChevronRight size={14} /></Button>
@@ -285,11 +285,11 @@ export function UsersScreen() {
       {editing && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60" onClick={() => setEditing(null)}>
           <div className="bg-[var(--bg-secondary)] border border-[var(--border-default)] rounded-xl p-6 w-80 shadow-xl" onClick={(e) => e.stopPropagation()}>
-            <h3 className="text-sm font-semibold text-[var(--text-primary)] mb-4">Edit Role — {editing.user.name}</h3>
+            <h3 className="text-base font-semibold text-[var(--text-primary)] mb-4">Edit Role — {editing.user.name}</h3>
             <select
               value={editing.role}
               onChange={(e) => setEditing({ ...editing, role: e.target.value })}
-              className="w-full h-9 px-3 rounded-md text-sm bg-[var(--bg-tertiary)] border border-[var(--border-default)] text-[var(--text-primary)] focus:outline-none focus:border-[var(--text-primary)] mb-4"
+              className="w-full h-11 px-4 rounded-md text-base bg-[var(--bg-tertiary)] border border-[var(--border-default)] text-[var(--text-primary)] focus:outline-none focus:border-[var(--text-primary)] mb-4"
             >
               {["administrator", "editor", "author", "contributor", "subscriber"].map((r) => (
                 <option key={r} value={r}>{r.charAt(0).toUpperCase() + r.slice(1)}</option>

@@ -75,7 +75,7 @@ export function SiteUrlScreen() {
         <div className="flex flex-col gap-4">
           {/* URL field */}
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-medium text-[var(--text-secondary)] uppercase tracking-wide">Site URL</label>
+            <label className="text-sm font-medium text-[var(--text-secondary)] uppercase tracking-wide">Site URL</label>
             <div className="flex gap-2">
               <div className="relative flex-1">
                 <input
@@ -84,7 +84,7 @@ export function SiteUrlScreen() {
                   onChange={(e) => { setUrl(e.target.value); setUrlStatus("idle"); }}
                   onKeyDown={(e) => e.key === "Enter" && handleTestUrl()}
                   placeholder="https://yoursite.com"
-                  className={`w-full h-9 px-3 pr-9 rounded-md text-sm bg-[var(--bg-tertiary)] border text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-1 transition-all ${
+                  className={`w-full h-11 px-4 pr-10 rounded-md text-base bg-[var(--bg-tertiary)] border text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-1 transition-all ${
                     urlStatus === "ok"
                       ? "border-[var(--status-green)] focus:border-[var(--status-green)] focus:ring-[var(--status-green)]"
                       : urlStatus === "error"
@@ -104,12 +104,12 @@ export function SiteUrlScreen() {
               </Button>
             </div>
             {urlStatus === "ok" && (
-              <p className="text-xs text-[var(--status-green)] flex items-center gap-1">
-                <CheckCircle size={11} /> WordPress site detected
+              <p className="text-sm text-[var(--status-green)] flex items-center gap-1">
+                <CheckCircle size={13} /> WordPress site detected
                 {restData?.name ? ` — "${restData.name as string}"` : null}
               </p>
             )}
-            {urlError && <p className="text-xs text-[var(--status-red)]">{urlError}</p>}
+            {urlError && <p className="text-sm text-[var(--status-red)]">{urlError}</p>}
           </div>
 
           {/* Nickname */}
@@ -123,7 +123,7 @@ export function SiteUrlScreen() {
 
           {/* Username */}
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-medium text-[var(--text-secondary)] uppercase tracking-wide">
+            <label className="text-sm font-medium text-[var(--text-secondary)] uppercase tracking-wide">
               WordPress username
             </label>
             <input
@@ -134,9 +134,9 @@ export function SiteUrlScreen() {
               autoCapitalize="off"
               autoCorrect="off"
               spellCheck={false}
-              className="w-full h-9 px-3 rounded-md text-sm bg-[var(--bg-tertiary)] border border-[var(--border-default)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--text-primary)] focus:ring-1 focus:ring-[var(--text-primary)]"
+              className="w-full h-11 px-4 rounded-md text-base bg-[var(--bg-tertiary)] border border-[var(--border-default)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--text-primary)] focus:ring-1 focus:ring-[var(--text-primary)]"
             />
-            <p className="text-xs text-[var(--text-muted)]">
+            <p className="text-sm text-[var(--text-muted)]">
               Your WordPress login username (not your email address). Found at Users → Profile.
             </p>
           </div>
@@ -287,7 +287,7 @@ export function AppPasswordScreen() {
 
         {/* App Password input */}
         <div className="flex flex-col gap-1.5">
-          <label className="text-xs font-medium text-[var(--text-secondary)] uppercase tracking-wide">
+          <label className="text-sm font-medium text-[var(--text-secondary)] uppercase tracking-wide">
             Application Password
           </label>
           <div className="relative">
@@ -296,7 +296,7 @@ export function AppPasswordScreen() {
               value={appPassword}
               onChange={(e) => setAppPassword(e.target.value)}
               placeholder="xxxx xxxx xxxx xxxx xxxx xxxx"
-              className="w-full h-9 px-3 pr-10 rounded-md text-sm font-mono bg-[var(--bg-tertiary)] border border-[var(--border-default)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--text-primary)] focus:ring-1 focus:ring-[var(--text-primary)]"
+              className="w-full h-11 px-4 pr-10 rounded-md text-base font-mono bg-[var(--bg-tertiary)] border border-[var(--border-default)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--text-primary)] focus:ring-1 focus:ring-[var(--text-primary)]"
             />
             <button
               type="button"
@@ -306,12 +306,12 @@ export function AppPasswordScreen() {
               {showPass ? <EyeOff size={15} /> : <Eye size={15} />}
             </button>
           </div>
-          <p className="text-xs text-[var(--text-muted)]">
+          <p className="text-sm text-[var(--text-muted)]">
             24 characters — WordPress may include spaces, that's fine
           </p>
           {error && (
-            <p className="text-xs text-[var(--status-red)] flex items-center gap-1">
-              <AlertCircle size={11} />
+            <p className="text-sm text-[var(--status-red)] flex items-center gap-1">
+              <AlertCircle size={13} />
               {error}
             </p>
           )}

@@ -23,7 +23,7 @@ export function AppShell({ title, actions, children }: AppShellProps) {
 function StatusBar() {
   return (
     <div
-      className="flex items-center gap-4 px-4 border-t border-[var(--border-subtle)] bg-[var(--bg-secondary)] text-xs text-[var(--text-muted)] shrink-0"
+      className="flex items-center gap-4 px-5 border-t border-[var(--border-subtle)] bg-[var(--bg-secondary)] text-sm text-[var(--text-muted)] shrink-0"
       style={{ height: "var(--statusbar-height)" }}
     >
       <div className="flex items-center gap-1.5">

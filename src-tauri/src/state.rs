@@ -1,4 +1,5 @@
-use std::sync::Arc;
+use std::collections::HashMap;
+use std::sync::{Arc, Mutex as StdMutex};
 use tokio::sync::Mutex;
 use zeroize::Zeroize;
 
@@ -20,6 +21,11 @@ pub struct AppState {
     pub http_client: reqwest::Client,
     /// Failed attempt counter for brute-force protection
     pub failed_attempts: Arc<Mutex<u32>>,
+    /// In-memory credential cache: site_id → app_password.
+    /// This is the primary lookup — the OS keychain is the persistent backing store.
+    /// Windows Credential Manager can have a short delay between write and read,
+    /// so we always keep a session-local copy here to avoid "No matching entry" errors.
+    pub credentials: Arc<StdMutex<HashMap<String, String>>>,
 }
 
 impl AppState {
@@ -34,6 +40,7 @@ impl AppState {
             key: Arc::new(Mutex::new(None)),
             http_client,
             failed_attempts: Arc::new(Mutex::new(0)),
+            credentials: Arc::new(StdMutex::new(HashMap::new())),
         }
     }
 

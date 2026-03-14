@@ -68,7 +68,7 @@ export function WelcomeScreen() {
               </div>
               <div>
                 <p className="text-sm font-medium text-[var(--text-primary)]">{b.title}</p>
-                <p className="text-xs text-[var(--text-secondary)] mt-0.5">{b.desc}</p>
+                <p className="text-sm text-[var(--text-secondary)] mt-0.5">{b.desc}</p>
               </div>
             </div>
           ))}
@@ -182,7 +182,7 @@ export function MasterPasswordScreen() {
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           {/* Password */}
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-medium text-[var(--text-secondary)] uppercase tracking-wide">
+            <label className="text-sm font-medium text-[var(--text-secondary)] uppercase tracking-wide">
               Master password
             </label>
             <div className="relative">
@@ -191,7 +191,7 @@ export function MasterPasswordScreen() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Minimum 8 characters"
-                className="w-full h-9 px-3 pr-10 rounded-md text-sm font-mono bg-[var(--bg-tertiary)] border border-[var(--border-default)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--text-primary)] focus:ring-1 focus:ring-[var(--text-primary)]"
+                className="w-full h-11 px-4 pr-10 rounded-md text-base font-mono bg-[var(--bg-tertiary)] border border-[var(--border-default)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--text-primary)] focus:ring-1 focus:ring-[var(--text-primary)]"
                 autoFocus
               />
               <button type="button" onClick={() => setShowPass(!showPass)}
@@ -204,7 +204,7 @@ export function MasterPasswordScreen() {
 
           {/* Confirm */}
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-medium text-[var(--text-secondary)] uppercase tracking-wide">
+            <label className="text-sm font-medium text-[var(--text-secondary)] uppercase tracking-wide">
               Confirm password
             </label>
             <div className="relative">
@@ -214,7 +214,7 @@ export function MasterPasswordScreen() {
                 onChange={(e) => setConfirm(e.target.value)}
                 onBlur={handleConfirmBlur}
                 placeholder="Repeat password"
-                className={`w-full h-9 px-3 pr-10 rounded-md text-sm font-mono bg-[var(--bg-tertiary)] border text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none transition-all ${
+                className={`w-full h-11 px-4 pr-10 rounded-md text-base font-mono bg-[var(--bg-tertiary)] border text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none transition-all ${
                   confirmError
                     ? "border-[var(--status-red)] focus:border-[var(--status-red)] focus:ring-1 focus:ring-[var(--status-red)]"
                     : "border-[var(--border-default)] focus:border-[var(--text-primary)] focus:ring-1 focus:ring-[var(--text-primary)]"
@@ -225,13 +225,13 @@ export function MasterPasswordScreen() {
                 {showConfirm ? <EyeOff size={15} /> : <Eye size={15} />}
               </button>
             </div>
-            {confirmError && <p className="text-xs text-[var(--status-red)]">{confirmError}</p>}
-            {passwordsMatch && <p className="text-xs text-[var(--status-green)] flex items-center gap-1"><CheckCircle size={11} /> Passwords match</p>}
+            {confirmError && <p className="text-sm text-[var(--status-red)]">{confirmError}</p>}
+            {passwordsMatch && <p className="text-sm text-[var(--status-green)] flex items-center gap-1"><CheckCircle size={13} /> Passwords match</p>}
           </div>
 
           {/* Hint */}
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-medium text-[var(--text-secondary)] uppercase tracking-wide">
+            <label className="text-sm font-medium text-[var(--text-secondary)] uppercase tracking-wide">
               Password hint (optional)
             </label>
             <input
@@ -239,7 +239,7 @@ export function MasterPasswordScreen() {
               value={hint}
               onChange={(e) => setHint(e.target.value)}
               placeholder="Shown on lock screen if you get stuck"
-              className="w-full h-9 px-3 rounded-md text-sm bg-[var(--bg-tertiary)] border border-[var(--border-default)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--text-primary)] focus:ring-1 focus:ring-[var(--text-primary)]"
+              className="w-full h-11 px-4 rounded-md text-base bg-[var(--bg-tertiary)] border border-[var(--border-default)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--text-primary)] focus:ring-1 focus:ring-[var(--text-primary)]"
             />
           </div>
 
@@ -251,7 +251,7 @@ export function MasterPasswordScreen() {
               onChange={(e) => setAgreed(e.target.checked)}
               className="mt-0.5 w-4 h-4 accent-white cursor-pointer"
             />
-            <span className="text-xs text-[var(--text-secondary)] leading-relaxed">
+            <span className="text-sm text-[var(--text-secondary)] leading-relaxed">
               I understand that if I forget this password, my data cannot be recovered.
             </span>
           </label>

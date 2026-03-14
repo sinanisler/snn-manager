@@ -117,14 +117,14 @@ export function PostsScreen({ postType = "post" }: PostsScreenProps) {
     >
       <div className="flex flex-col h-full">
         {/* Status tabs */}
-        <div className="flex items-center gap-1 px-6 pt-4 border-b border-[var(--border-subtle)]">
+        <div className="flex items-center gap-0.5 px-6 pt-4 border-b border-[var(--border-subtle)]">
           {statusTabs.map((tab) => (
             <button
               key={tab.value}
               onClick={() => { setStatusFilter(tab.value); setPage(1); }}
-              className={`px-3 py-2 text-xs rounded-t-md transition-colors border-b-2 ${
+              className={`px-4 py-2.5 text-sm rounded-t-md transition-colors border-b-2 -mb-px ${
                 statusFilter === tab.value
-                  ? "text-[var(--text-primary)] border-[var(--text-primary)]"
+                  ? "text-[var(--text-primary)] border-[var(--text-primary)] font-medium"
                   : "text-[var(--text-muted)] border-transparent hover:text-[var(--text-primary)]"
               }`}
             >
@@ -134,23 +134,23 @@ export function PostsScreen({ postType = "post" }: PostsScreenProps) {
         </div>
 
         {/* Search + bulk */}
-        <div className="flex items-center gap-3 px-6 py-3 border-b border-[var(--border-subtle)]">
-          <div className="relative flex-1 max-w-xs">
-            <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
+        <div className="flex items-center gap-3 px-6 py-3.5 border-b border-[var(--border-subtle)]">
+          <div className="relative flex-1 max-w-sm">
+            <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
             <input
               type="text"
               placeholder={`Search ${title.toLowerCase()}...`}
               value={search}
               onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-              className="w-full h-8 pl-8 pr-3 rounded-md text-sm bg-[var(--bg-tertiary)] border border-[var(--border-default)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--text-primary)] focus:ring-1 focus:ring-[var(--text-primary)]"
+              className="w-full h-10 pl-10 pr-4 rounded-md text-base bg-[var(--bg-tertiary)] border border-[var(--border-default)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--text-primary)] focus:ring-1 focus:ring-[var(--text-primary)]"
             />
           </div>
-          <span className="text-xs text-[var(--text-muted)]">{total} {title.toLowerCase()}</span>
+          <span className="text-sm text-[var(--text-muted)]">{total} {title.toLowerCase()}</span>
           {selected.size > 0 && (
             <Button
               variant="danger"
               size="sm"
-              icon={<Trash2 size={13} />}
+              icon={<Trash2 size={14} />}
               onClick={() => {
                 selected.forEach((id) => deleteMutation.mutate(id));
                 setSelected(new Set());
@@ -166,16 +166,16 @@ export function PostsScreen({ postType = "post" }: PostsScreenProps) {
           {postsQ.isLoading ? (
             <SkeletonTable rows={8} cols={5} />
           ) : postsQ.isError ? (
-            <div className="p-8 text-center">
-              <p className="text-[var(--status-red)] text-sm mb-2">Failed to load {title.toLowerCase()}</p>
+            <div className="p-10 text-center">
+              <p className="text-[var(--status-red)] text-base mb-3">Failed to load {title.toLowerCase()}</p>
               <Button variant="ghost" size="sm" onClick={() => postsQ.refetch()}>
-                <RefreshCw size={13} /> Retry
+                <RefreshCw size={14} /> Retry
               </Button>
             </div>
           ) : postsQ.data?.data.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-20">
-              <p className="text-[var(--text-secondary)] text-sm mb-1">No {title.toLowerCase()} found</p>
-              <p className="text-[var(--text-muted)] text-xs mb-4">
+            <div className="flex flex-col items-center justify-center py-24">
+              <p className="text-[var(--text-secondary)] text-base mb-1.5">No {title.toLowerCase()} found</p>
+              <p className="text-[var(--text-muted)] text-sm mb-5">
                 {search ? "Try a different search term" : `Create your first ${postType}`}
               </p>
               <Button variant="primary" size="sm" onClick={() => navigate(`/${postType === "page" ? "pages" : "posts"}/new`)}>
@@ -183,21 +183,21 @@ export function PostsScreen({ postType = "post" }: PostsScreenProps) {
               </Button>
             </div>
           ) : (
-            <table className="w-full text-sm">
+            <table className="w-full">
               <thead className="sticky top-0 z-10 bg-[var(--bg-secondary)]">
                 <tr className="border-b border-[var(--border-subtle)]">
-                  <th className="w-10 px-4 py-3">
+                  <th className="w-12 px-5 py-3.5">
                     <input
                       type="checkbox"
                       checked={selected.size === (postsQ.data?.data.length ?? 0) && selected.size > 0}
                       onChange={toggleAll}
-                      className="accent-white cursor-pointer"
+                      className="accent-white cursor-pointer w-4 h-4"
                     />
                   </th>
-                  <th className="text-left px-4 py-3 text-xs font-medium text-[var(--text-muted)] uppercase tracking-wide">Title</th>
-                  <th className="text-left px-4 py-3 text-xs font-medium text-[var(--text-muted)] uppercase tracking-wide">Status</th>
-                  <th className="text-left px-4 py-3 text-xs font-medium text-[var(--text-muted)] uppercase tracking-wide">Date</th>
-                  <th className="text-right px-4 py-3 text-xs font-medium text-[var(--text-muted)] uppercase tracking-wide">Actions</th>
+                  <th className="text-left px-5 py-3.5 text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide">Title</th>
+                  <th className="text-left px-5 py-3.5 text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide">Status</th>
+                  <th className="text-left px-5 py-3.5 text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide">Date</th>
+                  <th className="text-right px-5 py-3.5 text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -208,27 +208,27 @@ export function PostsScreen({ postType = "post" }: PostsScreenProps) {
                       selected.has(post.id) ? "bg-[var(--accent-muted)]" : ""
                     }`}
                   >
-                    <td className="px-4 py-3 w-10">
+                    <td className="px-5 py-4 w-12">
                       <input
                         type="checkbox"
                         checked={selected.has(post.id)}
                         onChange={() => toggleSelect(post.id)}
-                        className="accent-white cursor-pointer"
+                        className="accent-white cursor-pointer w-4 h-4"
                         onClick={(e) => e.stopPropagation()}
                       />
                     </td>
-                    <td className="px-4 py-3 cursor-pointer" onClick={() => navigate(`/${postType === "page" ? "pages" : "posts"}/${post.id}/edit`)}>
+                    <td className="px-5 py-4 cursor-pointer" onClick={() => navigate(`/${postType === "page" ? "pages" : "posts"}/${post.id}/edit`)}>
                       <span className="font-medium text-[var(--text-primary)] hover:underline">
                         {post.title.rendered || "(no title)"}
                       </span>
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-5 py-4">
                       <Badge variant={statusToBadgeVariant(post.status)}>{post.status}</Badge>
                     </td>
-                    <td className="px-4 py-3 text-[var(--text-muted)] text-xs whitespace-nowrap">
+                    <td className="px-5 py-4 text-[var(--text-muted)] text-sm whitespace-nowrap">
                       {formatRelativeTime(post.date)}
                     </td>
-                    <td className="px-4 py-3 text-right">
+                    <td className="px-5 py-4 text-right">
                       <div className="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                         <Button
                           variant="ghost"
@@ -243,7 +243,7 @@ export function PostsScreen({ postType = "post" }: PostsScreenProps) {
                           onClick={() => deleteMutation.mutate(post.id)}
                           className="text-[var(--status-red)]"
                         >
-                          <Trash2 size={13} />
+                          <Trash2 size={14} />
                         </Button>
                       </div>
                     </td>
@@ -256,8 +256,8 @@ export function PostsScreen({ postType = "post" }: PostsScreenProps) {
 
         {/* Pagination */}
         {totalPages > 1 && (
-          <div className="flex items-center justify-between px-6 py-3 border-t border-[var(--border-subtle)] bg-[var(--bg-secondary)] shrink-0">
-            <span className="text-xs text-[var(--text-muted)]">
+          <div className="flex items-center justify-between px-6 py-4 border-t border-[var(--border-subtle)] bg-[var(--bg-secondary)] shrink-0">
+            <span className="text-sm text-[var(--text-muted)]">
               Page {page} of {totalPages} · {total} total
             </span>
             <div className="flex items-center gap-2">

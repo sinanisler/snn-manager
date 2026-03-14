@@ -63,7 +63,7 @@ export function ReportsScreen() {
             <button
               key={p.value}
               onClick={() => setPeriod(p.value)}
-              className={`px-3 py-1.5 rounded-md text-xs transition-colors ${
+              className={`px-4 py-2 rounded-md text-sm transition-colors ${
                 period === p.value
                   ? "bg-[var(--bg-tertiary)] text-[var(--text-primary)] border border-[var(--border-default)]"
                   : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
@@ -74,37 +74,37 @@ export function ReportsScreen() {
           ))}
         </div>
 
-        <div className="flex-1 p-6 space-y-6">
+        <div className="flex-1 p-8 space-y-6">
           {salesQ.isLoading ? (
             <div className="grid grid-cols-4 gap-4">
               {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-24 rounded-lg" />)}
             </div>
           ) : salesQ.isError ? (
             <div className="text-center py-12">
-              <p className="text-[var(--status-red)] text-sm mb-2">Failed to load reports</p>
-              <Button variant="ghost" size="sm" icon={<RefreshCw size={13} />} onClick={() => salesQ.refetch()}>Retry</Button>
+              <p className="text-[var(--status-red)] text-base mb-3">Failed to load reports</p>
+              <Button variant="ghost" size="sm" icon={<RefreshCw size={14} />} onClick={() => salesQ.refetch()}>Retry</Button>
             </div>
           ) : (
             <>
               {/* Stats */}
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                 {statCards.map((stat) => (
-                  <div key={stat.label} className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-secondary)] p-4">
-                    <div className="flex items-center gap-2 mb-2">
-                      <div className="w-7 h-7 rounded-md bg-[var(--bg-tertiary)] flex items-center justify-center">
-                        <stat.icon size={14} className="text-[var(--text-muted)]" />
+                  <div key={stat.label} className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-secondary)] p-5">
+                    <div className="flex items-center gap-2 mb-3">
+                      <div className="w-8 h-8 rounded-md bg-[var(--bg-tertiary)] flex items-center justify-center">
+                        <stat.icon size={16} className="text-[var(--text-muted)]" />
                       </div>
-                      <span className="text-xs text-[var(--text-muted)]">{stat.label}</span>
+                      <span className="text-sm text-[var(--text-muted)]">{stat.label}</span>
                     </div>
-                    <p className="text-xl font-bold text-[var(--text-primary)]">{stat.value}</p>
+                    <p className="text-2xl font-bold text-[var(--text-primary)]">{stat.value}</p>
                   </div>
                 ))}
               </div>
 
               {/* Chart */}
               {chartData.length > 0 && (
-                <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-secondary)] p-4">
-                  <h3 className="text-sm font-medium text-[var(--text-primary)] mb-4">Revenue Over Time</h3>
+                <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-secondary)] p-5">
+                  <h3 className="text-base font-medium text-[var(--text-primary)] mb-4">Revenue Over Time</h3>
                   <ResponsiveContainer width="100%" height={220}>
                     <AreaChart data={chartData} margin={{ top: 5, right: 20, left: 0, bottom: 5 }}>
                       <defs>
@@ -114,10 +114,10 @@ export function ReportsScreen() {
                         </linearGradient>
                       </defs>
                       <CartesianGrid strokeDasharray="3 3" stroke="var(--border-subtle)" />
-                      <XAxis dataKey="date" tick={{ fontSize: 10, fill: "var(--text-muted)" }} tickLine={false} axisLine={false} />
-                      <YAxis tick={{ fontSize: 10, fill: "var(--text-muted)" }} tickLine={false} axisLine={false} tickFormatter={(v) => `$${v}`} />
+                      <XAxis dataKey="date" tick={{ fontSize: 12, fill: "var(--text-muted)" }} tickLine={false} axisLine={false} />
+                      <YAxis tick={{ fontSize: 12, fill: "var(--text-muted)" }} tickLine={false} axisLine={false} tickFormatter={(v) => `$${v}`} />
                       <Tooltip
-                        contentStyle={{ background: "var(--bg-secondary)", border: "1px solid var(--border-default)", borderRadius: 8, fontSize: 12 }}
+                        contentStyle={{ background: "var(--bg-secondary)", border: "1px solid var(--border-default)", borderRadius: 8, fontSize: 13 }}
                         formatter={(v: unknown) => [formatCurrency(Number(v ?? 0)), "Revenue"]}
                       />
                       <Area
@@ -134,9 +134,9 @@ export function ReportsScreen() {
 
               {/* Summary stats */}
               {report && (
-                <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-secondary)] p-4">
-                  <h3 className="text-sm font-medium text-[var(--text-primary)] mb-3">Summary</h3>
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-xs">
+                <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-secondary)] p-5">
+                  <h3 className="text-base font-medium text-[var(--text-primary)] mb-4">Summary</h3>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
                     {[
                       { label: "Refunds", value: formatCurrency(Number(report.refunded_revenue)) },
                       { label: "Coupons", value: formatCurrency(Number(report.total_discount)) },

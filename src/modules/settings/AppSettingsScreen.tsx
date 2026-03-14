@@ -40,12 +40,12 @@ export function AppSettingsScreen() {
 
   return (
     <AppShell title="App Settings">
-      <div className="max-w-xl mx-auto p-6 space-y-8">
+      <div className="max-w-xl mx-auto p-8 space-y-10">
         {/* Appearance */}
         <section>
-          <h2 className="text-sm font-semibold text-[var(--text-primary)] mb-4 pb-2 border-b border-[var(--border-subtle)]">Appearance</h2>
+          <h2 className="text-base font-semibold text-[var(--text-primary)] mb-5 pb-2 border-b border-[var(--border-subtle)]">Appearance</h2>
           <div className="space-y-3">
-            <p className="text-xs text-[var(--text-muted)] mb-2">Theme</p>
+            <p className="text-sm text-[var(--text-muted)] mb-3">Theme</p>
             <div className="flex gap-2">
               {(["dark", "light", "system"] as const).map((t) => {
                 const Icon = t === "dark" ? Moon : t === "light" ? Sun : Monitor;
@@ -53,13 +53,13 @@ export function AppSettingsScreen() {
                   <button
                     key={t}
                     onClick={() => setTheme(t)}
-                    className={`flex items-center gap-2 px-4 py-2 rounded-lg border text-sm transition-colors ${
+                    className={`flex items-center gap-2 px-4 py-2.5 rounded-lg border text-base transition-colors ${
                       theme === t
                         ? "border-[var(--text-primary)] bg-[var(--bg-tertiary)] text-[var(--text-primary)]"
                         : "border-[var(--border-default)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                     }`}
                   >
-                    <Icon size={14} />
+                    <Icon size={16} />
                     {t.charAt(0).toUpperCase() + t.slice(1)}
                   </button>
                 );
@@ -70,17 +70,17 @@ export function AppSettingsScreen() {
 
         {/* Security */}
         <section>
-          <h2 className="text-sm font-semibold text-[var(--text-primary)] mb-4 pb-2 border-b border-[var(--border-subtle)]">Security</h2>
-          <div className="space-y-4">
+          <h2 className="text-base font-semibold text-[var(--text-primary)] mb-5 pb-2 border-b border-[var(--border-subtle)]">Security</h2>
+          <div className="space-y-5">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-[var(--text-primary)]">Auto-lock timeout</p>
-                <p className="text-xs text-[var(--text-muted)] mt-0.5">Lock the app after a period of inactivity</p>
+                <p className="text-base text-[var(--text-primary)]">Auto-lock timeout</p>
+                <p className="text-sm text-[var(--text-muted)] mt-1">Lock the app after a period of inactivity</p>
               </div>
               <select
                 value={autoLockTimeout}
                 onChange={(e) => setAutoLockTimeout(Number(e.target.value))}
-                className="h-9 px-3 rounded-md text-sm bg-[var(--bg-tertiary)] border border-[var(--border-default)] text-[var(--text-primary)] focus:outline-none focus:border-[var(--text-primary)]"
+                className="h-11 px-4 rounded-md text-base bg-[var(--bg-tertiary)] border border-[var(--border-default)] text-[var(--text-primary)] focus:outline-none focus:border-[var(--text-primary)]"
               >
                 {timeoutOptions.map((opt) => (
                   <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -90,10 +90,10 @@ export function AppSettingsScreen() {
 
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-[var(--text-primary)]">Lock now</p>
-                <p className="text-xs text-[var(--text-muted)] mt-0.5">Lock the app immediately</p>
+                <p className="text-base text-[var(--text-primary)]">Lock now</p>
+                <p className="text-sm text-[var(--text-muted)] mt-1">Lock the app immediately</p>
               </div>
-              <Button variant="outline" size="sm" icon={<Lock size={13} />} onClick={handleLockNow}>
+              <Button variant="outline" size="sm" icon={<Lock size={14} />} onClick={handleLockNow}>
                 Lock
               </Button>
             </div>
@@ -102,16 +102,16 @@ export function AppSettingsScreen() {
 
         {/* Keyboard shortcuts */}
         <section>
-          <h2 className="text-sm font-semibold text-[var(--text-primary)] mb-4 pb-2 border-b border-[var(--border-subtle)]">Keyboard Shortcuts</h2>
+          <h2 className="text-base font-semibold text-[var(--text-primary)] mb-5 pb-2 border-b border-[var(--border-subtle)]">Keyboard Shortcuts</h2>
           <div className="space-y-2">
             {[
               ["Lock app", "Ctrl+L"],
               ["Command palette", "Ctrl+K"],
               ["Save in editor", "Ctrl+S"],
             ].map(([action, shortcut]) => (
-              <div key={action} className="flex items-center justify-between py-1">
-                <span className="text-sm text-[var(--text-secondary)]">{action}</span>
-                <kbd className="px-2 py-0.5 rounded text-xs bg-[var(--bg-tertiary)] border border-[var(--border-default)] text-[var(--text-muted)] font-mono">
+              <div key={action} className="flex items-center justify-between py-2">
+                <span className="text-base text-[var(--text-secondary)]">{action}</span>
+                <kbd className="px-2.5 py-1 rounded text-sm bg-[var(--bg-tertiary)] border border-[var(--border-default)] text-[var(--text-muted)] font-mono">
                   {shortcut}
                 </kbd>
               </div>
@@ -121,8 +121,8 @@ export function AppSettingsScreen() {
 
         {/* About */}
         <section>
-          <h2 className="text-sm font-semibold text-[var(--text-primary)] mb-4 pb-2 border-b border-[var(--border-subtle)]">About</h2>
-          <div className="space-y-2 text-sm">
+          <h2 className="text-base font-semibold text-[var(--text-primary)] mb-5 pb-2 border-b border-[var(--border-subtle)]">About</h2>
+          <div className="space-y-3 text-base">
             <div className="flex justify-between">
               <span className="text-[var(--text-muted)]">App</span>
               <span className="text-[var(--text-secondary)]">SNN WordPress Manager</span>
@@ -140,16 +140,16 @@ export function AppSettingsScreen() {
 
         {/* Danger zone */}
         <section>
-          <h2 className="text-sm font-semibold text-[var(--status-red)] mb-4 pb-2 border-b border-[var(--border-subtle)]">Danger Zone</h2>
-          <div className="rounded-lg border border-[var(--status-red)]/30 p-4">
+          <h2 className="text-base font-semibold text-[var(--status-red)] mb-5 pb-2 border-b border-[var(--border-subtle)]">Danger Zone</h2>
+          <div className="rounded-lg border border-[var(--status-red)]/30 p-5">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-[var(--text-primary)]">Reset application</p>
-                <p className="text-xs text-[var(--text-muted)] mt-0.5">
+                <p className="text-base font-medium text-[var(--text-primary)]">Reset application</p>
+                <p className="text-sm text-[var(--text-muted)] mt-1">
                   Remove all sites and reset preferences. This cannot be undone.
                 </p>
               </div>
-              <Button variant="danger" size="sm" icon={<Trash2 size={13} />} onClick={handleResetApp}>
+              <Button variant="danger" size="sm" icon={<Trash2 size={14} />} onClick={handleResetApp}>
                 Reset
               </Button>
             </div>

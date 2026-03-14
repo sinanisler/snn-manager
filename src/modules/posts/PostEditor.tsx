@@ -213,17 +213,17 @@ export function PostEditor({ postType = "post" }: PostEditorProps) {
       actions={
         <div className="flex items-center gap-2">
           {saveMutation.isPending && (
-            <span className="text-xs text-[var(--text-muted)] animate-pulse">Saving…</span>
+            <span className="text-sm text-[var(--text-muted)] animate-pulse">Saving…</span>
           )}
           {lastSavedRef.current && !saveMutation.isPending && (
-            <span className="text-xs text-[var(--text-muted)]">
+            <span className="text-sm text-[var(--text-muted)]">
               Saved {formatRelativeTime(lastSavedRef.current.toISOString())}
             </span>
           )}
           <Button
             variant="outline"
             size="sm"
-            icon={<Save size={13} />}
+            icon={<Save size={14} />}
             onClick={() => saveMutation.mutate(undefined)}
             disabled={saveMutation.isPending}
           >
@@ -232,7 +232,7 @@ export function PostEditor({ postType = "post" }: PostEditorProps) {
           <Button
             variant="primary"
             size="sm"
-            icon={<Globe size={13} />}
+            icon={<Globe size={14} />}
             onClick={() => saveMutation.mutate("publish")}
             disabled={saveMutation.isPending}
           >
@@ -243,18 +243,18 @@ export function PostEditor({ postType = "post" }: PostEditorProps) {
     >
       <div className="flex h-full overflow-hidden">
         {/* Main editor area */}
-        <div className="flex-1 overflow-y-auto p-6">
+        <div className="flex-1 overflow-y-auto p-8">
           {isLoading ? (
-            <div className="space-y-4 max-w-3xl mx-auto">
+            <div className="space-y-5 max-w-3xl mx-auto">
               <Skeleton className="h-10 w-full" />
               <Skeleton className="h-64 w-full" />
             </div>
           ) : (
-            <div className="max-w-3xl mx-auto space-y-4">
+            <div className="max-w-3xl mx-auto space-y-5">
               {/* Back link */}
               <button
                 onClick={() => navigate(backRoute)}
-                className="text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors flex items-center gap-1"
+                className="text-sm text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors flex items-center gap-1"
               >
                 ← Back to {label}s
               </button>
@@ -269,14 +269,14 @@ export function PostEditor({ postType = "post" }: PostEditorProps) {
               />
 
               {/* Slug row */}
-              <div className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
+              <div className="flex items-center gap-2 text-sm text-[var(--text-muted)]">
                 <span>Permalink:</span>
                 <span className="text-[var(--text-secondary)]">{site?.url}/</span>
                 <input
                   value={draft.slug}
                   onChange={(e) => patch("slug", e.target.value.replace(/[^a-z0-9-]/g, "-").toLowerCase())}
                   placeholder="post-slug"
-                  className="bg-transparent border-b border-[var(--border-default)] text-[var(--text-primary)] text-xs focus:outline-none focus:border-[var(--text-primary)] px-1"
+                  className="bg-transparent border-b border-[var(--border-default)] text-[var(--text-primary)] text-sm focus:outline-none focus:border-[var(--text-primary)] px-1"
                 />
               </div>
 
@@ -289,13 +289,13 @@ export function PostEditor({ postType = "post" }: PostEditorProps) {
                 onChange={(e) => patch("content", e.target.value)}
                 placeholder="Start writing…"
                 rows={24}
-                className="w-full bg-transparent border-none outline-none resize-y text-[var(--text-primary)] placeholder:text-[var(--text-muted)] text-sm leading-relaxed font-mono"
+                className="w-full bg-transparent border-none outline-none resize-y text-[var(--text-primary)] placeholder:text-[var(--text-muted)] text-base leading-relaxed font-mono"
               />
 
               {/* Excerpt */}
               <details className="group">
-                <summary className="cursor-pointer text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] list-none flex items-center gap-1">
-                  <ChevronDown size={12} className="group-open:rotate-180 transition-transform" />
+                <summary className="cursor-pointer text-sm text-[var(--text-muted)] hover:text-[var(--text-primary)] list-none flex items-center gap-1">
+                  <ChevronDown size={14} className="group-open:rotate-180 transition-transform" />
                   Excerpt (optional)
                 </summary>
                 <textarea
@@ -303,7 +303,7 @@ export function PostEditor({ postType = "post" }: PostEditorProps) {
                   onChange={(e) => patch("excerpt", e.target.value)}
                   placeholder="Write a short excerpt…"
                   rows={3}
-                  className="mt-2 w-full bg-[var(--bg-tertiary)] border border-[var(--border-default)] rounded-md p-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] resize-y focus:outline-none focus:border-[var(--text-primary)]"
+                  className="mt-2 w-full bg-[var(--bg-tertiary)] border border-[var(--border-default)] rounded-md p-3 text-base text-[var(--text-primary)] placeholder:text-[var(--text-muted)] resize-y focus:outline-none focus:border-[var(--text-primary)]"
                 />
               </details>
             </div>
@@ -311,25 +311,25 @@ export function PostEditor({ postType = "post" }: PostEditorProps) {
         </div>
 
         {/* Sidebar */}
-        <div className="w-64 shrink-0 border-l border-[var(--border-subtle)] overflow-y-auto bg-[var(--bg-secondary)]">
-          <div className="p-4 space-y-4">
+        <div className="w-72 shrink-0 border-l border-[var(--border-subtle)] overflow-y-auto bg-[var(--bg-secondary)]">
+          <div className="p-5 space-y-5">
             {/* Status */}
             <div>
               <button
                 onClick={() => setShowMeta(!showMeta)}
-                className="w-full flex items-center justify-between text-xs font-medium text-[var(--text-muted)] uppercase tracking-wide mb-2"
+                className="w-full flex items-center justify-between text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide mb-2"
               >
                 Publish
-                {showMeta ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
+                {showMeta ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
               </button>
               {showMeta && (
-                <div className="space-y-2">
+                <div className="space-y-2.5">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs text-[var(--text-secondary)]">Status</span>
+                    <span className="text-sm text-[var(--text-secondary)]">Status</span>
                     <select
                       value={draft.status}
                       onChange={(e) => patch("status", e.target.value as WPPostStatus)}
-                      className="text-xs bg-[var(--bg-tertiary)] border border-[var(--border-default)] rounded px-2 py-1 text-[var(--text-primary)] focus:outline-none"
+                      className="text-sm bg-[var(--bg-tertiary)] border border-[var(--border-default)] rounded h-9 px-2 text-[var(--text-primary)] focus:outline-none"
                     >
                       <option value="draft">Draft</option>
                       <option value="publish">Published</option>
@@ -339,9 +339,9 @@ export function PostEditor({ postType = "post" }: PostEditorProps) {
                     </select>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-xs text-[var(--text-secondary)]">Visibility</span>
-                    <div className="flex items-center gap-1 text-xs text-[var(--text-muted)]">
-                      {draft.status === "private" ? <Lock size={11} /> : <Globe size={11} />}
+                    <span className="text-sm text-[var(--text-secondary)]">Visibility</span>
+                    <div className="flex items-center gap-1 text-sm text-[var(--text-muted)]">
+                      {draft.status === "private" ? <Lock size={13} /> : <Globe size={13} />}
                       {draft.status === "private" ? "Private" : "Public"}
                     </div>
                   </div>
@@ -355,15 +355,15 @@ export function PostEditor({ postType = "post" }: PostEditorProps) {
             {/* Categories (posts only) */}
             {postType === "post" && (
               <div>
-                <p className="text-xs font-medium text-[var(--text-muted)] uppercase tracking-wide mb-2 flex items-center gap-1">
-                  <FileText size={11} /> Categories
+                <p className="text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide mb-2 flex items-center gap-1">
+                  <FileText size={13} /> Categories
                 </p>
-                <div className="space-y-1 max-h-40 overflow-y-auto">
+                <div className="space-y-1.5 max-h-40 overflow-y-auto">
                   {categoriesQ.isLoading ? (
                     <Skeleton className="h-4 w-full" />
                   ) : (
                     categoriesQ.data?.map((cat) => (
-                      <label key={cat.id} className="flex items-center gap-2 text-xs text-[var(--text-secondary)] cursor-pointer hover:text-[var(--text-primary)]">
+                      <label key={cat.id} className="flex items-center gap-2 text-sm text-[var(--text-secondary)] cursor-pointer hover:text-[var(--text-primary)]">
                         <input
                           type="checkbox"
                           checked={draft.categoryIds.includes(cat.id)}
@@ -388,8 +388,8 @@ export function PostEditor({ postType = "post" }: PostEditorProps) {
             {/* Tags (posts only) */}
             {postType === "post" && (
               <div>
-                <p className="text-xs font-medium text-[var(--text-muted)] uppercase tracking-wide mb-2 flex items-center gap-1">
-                  <Tag size={11} /> Tags
+                <p className="text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide mb-2 flex items-center gap-1">
+                  <Tag size={13} /> Tags
                 </p>
                 <div className="flex flex-wrap gap-1 mb-2">
                   {draft.tagIds.map((tid) => {
@@ -397,14 +397,14 @@ export function PostEditor({ postType = "post" }: PostEditorProps) {
                     return (
                       <span
                         key={tid}
-                        className="flex items-center gap-1 px-2 py-0.5 rounded-full text-xs bg-[var(--bg-tertiary)] border border-[var(--border-default)] text-[var(--text-secondary)]"
+                        className="flex items-center gap-1 px-2 py-0.5 rounded-full text-sm bg-[var(--bg-tertiary)] border border-[var(--border-default)] text-[var(--text-secondary)]"
                       >
                         {t?.name ?? tid}
                         <button
                           onClick={() => patch("tagIds", draft.tagIds.filter((x) => x !== tid))}
                           className="text-[var(--text-muted)] hover:text-[var(--status-red)]"
                         >
-                          <X size={10} />
+                          <X size={11} />
                         </button>
                       </span>
                     );
@@ -415,29 +415,29 @@ export function PostEditor({ postType = "post" }: PostEditorProps) {
                   onChange={(e) => setTagInput(e.target.value)}
                   onKeyDown={handleTagInputKeyDown}
                   placeholder="Add tag, Enter to confirm…"
-                  className="w-full h-7 px-2 rounded text-xs bg-[var(--bg-tertiary)] border border-[var(--border-default)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--text-primary)]"
+                  className="w-full h-9 px-3 rounded text-sm bg-[var(--bg-tertiary)] border border-[var(--border-default)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--text-primary)]"
                 />
               </div>
             )}
 
             {/* Featured image placeholder */}
             <div>
-              <p className="text-xs font-medium text-[var(--text-muted)] uppercase tracking-wide mb-2 flex items-center gap-1">
-                <Image size={11} /> Featured Image
+              <p className="text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide mb-2 flex items-center gap-1">
+                <Image size={13} /> Featured Image
               </p>
               {draft.featuredMediaId ? (
                 <div className="flex items-center gap-2">
-                  <span className="text-xs text-[var(--text-secondary)]">Media #{draft.featuredMediaId}</span>
+                  <span className="text-sm text-[var(--text-secondary)]">Media #{draft.featuredMediaId}</span>
                   <button
                     onClick={() => patch("featuredMediaId", null)}
-                    className="text-xs text-[var(--status-red)] hover:underline"
+                    className="text-sm text-[var(--status-red)] hover:underline"
                   >
                     Remove
                   </button>
                 </div>
               ) : (
                 <button
-                  className="w-full h-20 rounded-md border-2 border-dashed border-[var(--border-default)] text-xs text-[var(--text-muted)] hover:border-[var(--text-muted)] hover:text-[var(--text-secondary)] transition-colors"
+                  className="w-full h-20 rounded-md border-2 border-dashed border-[var(--border-default)] text-sm text-[var(--text-muted)] hover:border-[var(--text-muted)] hover:text-[var(--text-secondary)] transition-colors"
                   onClick={() => navigate("/media")}
                 >
                   Set featured image
@@ -448,22 +448,22 @@ export function PostEditor({ postType = "post" }: PostEditorProps) {
             {/* Revisions */}
             {!isNew && (
               <div>
-                <p className="text-xs font-medium text-[var(--text-muted)] uppercase tracking-wide mb-2 flex items-center gap-1">
-                  <RotateCcw size={11} /> Revisions
+                <p className="text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide mb-2 flex items-center gap-1">
+                  <RotateCcw size={13} /> Revisions
                 </p>
-                <button className="text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]">
+                <button className="text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)]">
                   View revision history
                 </button>
               </div>
             )}
 
             {/* Word count */}
-            <div className="pt-2 border-t border-[var(--border-subtle)] text-xs text-[var(--text-muted)]">
+            <div className="pt-2 border-t border-[var(--border-subtle)] text-sm text-[var(--text-muted)]">
               <div className="flex justify-between">
                 <span>Words</span>
                 <span>{stripHtml(draft.content).split(/\s+/).filter(Boolean).length}</span>
               </div>
-              <div className="flex justify-between mt-1">
+              <div className="flex justify-between mt-1.5">
                 <span>Characters</span>
                 <span>{stripHtml(draft.content).length}</span>
               </div>

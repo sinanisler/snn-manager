@@ -155,23 +155,23 @@ export function TaxonomyScreen({ type }: TaxonomyScreenProps) {
         {/* Table */}
         <div className="flex-1 flex flex-col overflow-hidden">
           {/* Toolbar */}
-          <div className="flex items-center gap-3 px-6 py-3 border-b border-[var(--border-subtle)]">
-            <div className="relative flex-1 max-w-xs">
-              <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
+          <div className="flex items-center gap-3 px-6 py-3.5 border-b border-[var(--border-subtle)]">
+            <div className="relative flex-1 max-w-sm">
+              <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
               <input
                 type="text"
                 placeholder={`Search ${type}…`}
                 value={search}
                 onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-                className="w-full h-8 pl-8 pr-3 rounded-md text-sm bg-[var(--bg-tertiary)] border border-[var(--border-default)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--text-primary)]"
+                className="w-full h-10 pl-10 pr-4 rounded-md text-base bg-[var(--bg-tertiary)] border border-[var(--border-default)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--text-primary)]"
               />
             </div>
-            <span className="text-xs text-[var(--text-muted)]">{total} {type}</span>
+            <span className="text-sm text-[var(--text-muted)]">{total} {type}</span>
             {selected.size > 0 && (
               <Button
                 variant="danger"
                 size="sm"
-                icon={<Trash2 size={13} />}
+                icon={<Trash2 size={14} />}
                 onClick={() => { selected.forEach((id) => deleteMutation.mutate(id)); setSelected(new Set()); }}
               >
                 Delete ({selected.size})
@@ -183,37 +183,37 @@ export function TaxonomyScreen({ type }: TaxonomyScreenProps) {
             {termsQ.isLoading ? (
               <SkeletonTable rows={8} cols={4} />
             ) : termsQ.isError ? (
-              <div className="p-8 text-center">
-                <p className="text-[var(--status-red)] text-sm mb-2">Failed to load {type}</p>
-                <Button variant="ghost" size="sm" icon={<RefreshCw size={13} />} onClick={() => termsQ.refetch()}>Retry</Button>
+              <div className="p-10 text-center">
+                <p className="text-[var(--status-red)] text-base mb-3">Failed to load {type}</p>
+                <Button variant="ghost" size="sm" icon={<RefreshCw size={14} />} onClick={() => termsQ.refetch()}>Retry</Button>
               </div>
             ) : items.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-20">
-                <Icon size={40} className="text-[var(--text-muted)] mb-3" />
-                <p className="text-[var(--text-secondary)] text-sm mb-4">No {type} found</p>
+              <div className="flex flex-col items-center justify-center py-24">
+                <Icon size={44} className="text-[var(--text-muted)] mb-4" />
+                <p className="text-[var(--text-secondary)] text-base mb-5">No {type} found</p>
                 <Button variant="primary" size="sm" onClick={() => { setForm(EMPTY_FORM); setEditId(null); setShowForm(true); }}>
                   Create {label}
                 </Button>
               </div>
             ) : (
-              <table className="w-full text-sm">
+              <table className="w-full">
                 <thead className="sticky top-0 z-10 bg-[var(--bg-secondary)]">
                   <tr className="border-b border-[var(--border-subtle)]">
-                    <th className="w-10 px-4 py-3">
+                    <th className="w-12 px-5 py-3.5">
                       <input
                         type="checkbox"
                         checked={selected.size === items.length && items.length > 0}
                         onChange={() => selected.size === items.length ? setSelected(new Set()) : setSelected(new Set(items.map((t) => t.id)))}
-                        className="accent-white cursor-pointer"
+                        className="accent-white cursor-pointer w-4 h-4"
                       />
                     </th>
-                    <th className="text-left px-4 py-3 text-xs font-medium text-[var(--text-muted)] uppercase tracking-wide">Name</th>
-                    <th className="text-left px-4 py-3 text-xs font-medium text-[var(--text-muted)] uppercase tracking-wide">Slug</th>
+                    <th className="text-left px-5 py-3.5 text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide">Name</th>
+                    <th className="text-left px-5 py-3.5 text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide">Slug</th>
                     {type === "categories" && (
-                      <th className="text-left px-4 py-3 text-xs font-medium text-[var(--text-muted)] uppercase tracking-wide">Parent</th>
+                      <th className="text-left px-5 py-3.5 text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide">Parent</th>
                     )}
-                    <th className="text-right px-4 py-3 text-xs font-medium text-[var(--text-muted)] uppercase tracking-wide">Posts</th>
-                    <th className="text-right px-4 py-3 text-xs font-medium text-[var(--text-muted)] uppercase tracking-wide">Actions</th>
+                    <th className="text-right px-5 py-3.5 text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide">Posts</th>
+                    <th className="text-right px-5 py-3.5 text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -224,25 +224,25 @@ export function TaxonomyScreen({ type }: TaxonomyScreenProps) {
                         selected.has(term.id) ? "bg-[var(--accent-muted)]" : ""
                       }`}
                     >
-                      <td className="px-4 py-3 w-10">
+                      <td className="px-5 py-4 w-12">
                         <input
                           type="checkbox"
                           checked={selected.has(term.id)}
                           onChange={() => setSelected((prev) => { const n = new Set(prev); n.has(term.id) ? n.delete(term.id) : n.add(term.id); return n; })}
-                          className="accent-white cursor-pointer"
+                          className="accent-white cursor-pointer w-4 h-4"
                         />
                       </td>
-                      <td className="px-4 py-3">
-                        <span className="font-medium text-[var(--text-primary)] text-xs">{term.name}</span>
+                      <td className="px-5 py-4">
+                        <span className="font-medium text-[var(--text-primary)] text-sm">{term.name}</span>
                       </td>
-                      <td className="px-4 py-3 text-[var(--text-muted)] text-xs font-mono">{term.slug}</td>
+                      <td className="px-5 py-4 text-[var(--text-muted)] text-sm font-mono">{term.slug}</td>
                       {type === "categories" && (
-                        <td className="px-4 py-3 text-[var(--text-muted)] text-xs">
+                        <td className="px-5 py-4 text-[var(--text-muted)] text-sm">
                           {isCategory(term) && term.parent ? `#${term.parent}` : "–"}
                         </td>
                       )}
-                      <td className="px-4 py-3 text-right text-[var(--text-muted)] text-xs">{term.count}</td>
-                      <td className="px-4 py-3 text-right">
+                      <td className="px-5 py-4 text-right text-[var(--text-muted)] text-sm">{term.count}</td>
+                      <td className="px-5 py-4 text-right">
                         <div className="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                           <Button variant="ghost" size="sm" onClick={() => startEdit(term)}>Edit</Button>
                           <Button
@@ -251,7 +251,7 @@ export function TaxonomyScreen({ type }: TaxonomyScreenProps) {
                             onClick={() => deleteMutation.mutate(term.id)}
                             className="text-[var(--status-red)]"
                           >
-                            <Trash2 size={13} />
+                            <Trash2 size={14} />
                           </Button>
                         </div>
                       </td>
@@ -263,8 +263,8 @@ export function TaxonomyScreen({ type }: TaxonomyScreenProps) {
           </div>
 
           {totalPages > 1 && (
-            <div className="flex items-center justify-between px-6 py-3 border-t border-[var(--border-subtle)] bg-[var(--bg-secondary)] shrink-0">
-              <span className="text-xs text-[var(--text-muted)]">Page {page} of {totalPages}</span>
+            <div className="flex items-center justify-between px-6 py-4 border-t border-[var(--border-subtle)] bg-[var(--bg-secondary)] shrink-0">
+              <span className="text-sm text-[var(--text-muted)]">Page {page} of {totalPages}</span>
               <div className="flex items-center gap-2">
                 <Button variant="outline" size="sm" onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1} icon={<ChevronLeft size={14} />}>Previous</Button>
                 <Button variant="outline" size="sm" onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={page >= totalPages}>Next <ChevronRight size={14} /></Button>
@@ -275,49 +275,49 @@ export function TaxonomyScreen({ type }: TaxonomyScreenProps) {
 
         {/* Sidebar form */}
         {showForm && (
-          <div className="w-72 shrink-0 border-l border-[var(--border-subtle)] overflow-y-auto bg-[var(--bg-secondary)] p-4">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-sm font-semibold text-[var(--text-primary)]">
+          <div className="w-80 shrink-0 border-l border-[var(--border-subtle)] overflow-y-auto bg-[var(--bg-secondary)] p-5">
+            <div className="flex items-center justify-between mb-5">
+              <h3 className="text-base font-semibold text-[var(--text-primary)]">
                 {editId !== null ? `Edit ${label}` : `New ${label}`}
               </h3>
-              <button onClick={() => setShowForm(false)} className="text-[var(--text-muted)] hover:text-[var(--text-primary)]">✕</button>
+              <button onClick={() => setShowForm(false)} className="text-[var(--text-muted)] hover:text-[var(--text-primary)] text-lg leading-none">✕</button>
             </div>
-            <div className="space-y-3">
+            <div className="space-y-4">
               <div>
-                <label className="block text-xs text-[var(--text-muted)] mb-1">Name *</label>
+                <label className="block text-sm text-[var(--text-muted)] mb-1.5">Name *</label>
                 <input
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  className="w-full h-8 px-3 rounded-md text-sm bg-[var(--bg-tertiary)] border border-[var(--border-default)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--text-primary)]"
+                  className="w-full h-10 px-4 rounded-md text-base bg-[var(--bg-tertiary)] border border-[var(--border-default)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--text-primary)]"
                   placeholder="Name"
                 />
               </div>
               <div>
-                <label className="block text-xs text-[var(--text-muted)] mb-1">Slug</label>
+                <label className="block text-sm text-[var(--text-muted)] mb-1.5">Slug</label>
                 <input
                   value={form.slug}
                   onChange={(e) => setForm({ ...form, slug: e.target.value })}
-                  className="w-full h-8 px-3 rounded-md text-sm bg-[var(--bg-tertiary)] border border-[var(--border-default)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--text-primary)] font-mono"
+                  className="w-full h-10 px-4 rounded-md text-base bg-[var(--bg-tertiary)] border border-[var(--border-default)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--text-primary)] font-mono"
                   placeholder="auto-generated"
                 />
               </div>
               <div>
-                <label className="block text-xs text-[var(--text-muted)] mb-1">Description</label>
+                <label className="block text-sm text-[var(--text-muted)] mb-1.5">Description</label>
                 <textarea
                   value={form.description}
                   onChange={(e) => setForm({ ...form, description: e.target.value })}
                   rows={3}
-                  className="w-full px-3 py-2 rounded-md text-sm bg-[var(--bg-tertiary)] border border-[var(--border-default)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--text-primary)] resize-y"
+                  className="w-full px-4 py-3 rounded-md text-base bg-[var(--bg-tertiary)] border border-[var(--border-default)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--text-primary)] resize-y"
                   placeholder="Optional description"
                 />
               </div>
               {type === "categories" && (
                 <div>
-                  <label className="block text-xs text-[var(--text-muted)] mb-1">Parent category</label>
+                  <label className="block text-sm text-[var(--text-muted)] mb-1.5">Parent category</label>
                   <select
                     value={form.parent}
                     onChange={(e) => setForm({ ...form, parent: Number(e.target.value) })}
-                    className="w-full h-8 px-3 rounded-md text-sm bg-[var(--bg-tertiary)] border border-[var(--border-default)] text-[var(--text-primary)] focus:outline-none"
+                    className="w-full h-11 px-4 rounded-md text-base bg-[var(--bg-tertiary)] border border-[var(--border-default)] text-[var(--text-primary)] focus:outline-none"
                   >
                     <option value={0}>None (top-level)</option>
                     {items.filter((t) => t.id !== editId).map((t) => (
@@ -331,7 +331,7 @@ export function TaxonomyScreen({ type }: TaxonomyScreenProps) {
                 <Button
                   variant="primary"
                   size="sm"
-                  icon={<Check size={13} />}
+                  icon={<Check size={14} />}
                   loading={createMutation.isPending || updateMutation.isPending}
                   onClick={handleSubmit}
                   disabled={!form.name.trim()}

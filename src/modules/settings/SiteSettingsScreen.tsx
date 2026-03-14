@@ -98,22 +98,22 @@ export function SiteSettingsScreen() {
         </Button>
       }
     >
-      <div className="max-w-2xl mx-auto p-6 space-y-8">
+      <div className="max-w-2xl mx-auto p-8 space-y-10">
         {settingsQ.isLoading ? (
           <div className="space-y-4">
-            {Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} className="h-10 w-full" />)}
+            {Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} className="h-11 w-full" />)}
           </div>
         ) : settingsQ.isError ? (
-          <div className="text-center py-12">
-            <p className="text-[var(--status-red)] text-sm mb-2">Failed to load site settings</p>
-            <Button variant="ghost" size="sm" icon={<RefreshCw size={13} />} onClick={() => settingsQ.refetch()}>Retry</Button>
+          <div className="text-center py-14">
+            <p className="text-[var(--status-red)] text-base mb-3">Failed to load site settings</p>
+            <Button variant="ghost" size="sm" icon={<RefreshCw size={14} />} onClick={() => settingsQ.refetch()}>Retry</Button>
           </div>
         ) : (
           <>
             {/* General */}
             <section>
-              <h2 className="text-sm font-semibold text-[var(--text-primary)] mb-4 pb-2 border-b border-[var(--border-subtle)]">General</h2>
-              <div className="space-y-4">
+              <h2 className="text-base font-semibold text-[var(--text-primary)] mb-5 pb-2 border-b border-[var(--border-subtle)]">General</h2>
+              <div className="space-y-5">
                 <Field label="Site Title" required>
                   <input value={form.title} onChange={(e) => patch("title", e.target.value)} className={inputCls} />
                 </Field>
@@ -131,8 +131,8 @@ export function SiteSettingsScreen() {
 
             {/* Reading */}
             <section>
-              <h2 className="text-sm font-semibold text-[var(--text-primary)] mb-4 pb-2 border-b border-[var(--border-subtle)]">Reading</h2>
-              <div className="space-y-4">
+              <h2 className="text-base font-semibold text-[var(--text-primary)] mb-5 pb-2 border-b border-[var(--border-subtle)]">Reading</h2>
+              <div className="space-y-5">
                 <Field label="Posts per page">
                   <input
                     type="number"
@@ -140,7 +140,7 @@ export function SiteSettingsScreen() {
                     max={100}
                     value={form.posts_per_page}
                     onChange={(e) => patch("posts_per_page", Number(e.target.value))}
-                    className={inputCls + " w-24"}
+                    className={inputCls + " w-28"}
                   />
                 </Field>
               </div>
@@ -148,8 +148,8 @@ export function SiteSettingsScreen() {
 
             {/* Discussion */}
             <section>
-              <h2 className="text-sm font-semibold text-[var(--text-primary)] mb-4 pb-2 border-b border-[var(--border-subtle)]">Discussion</h2>
-              <div className="space-y-4">
+              <h2 className="text-base font-semibold text-[var(--text-primary)] mb-5 pb-2 border-b border-[var(--border-subtle)]">Discussion</h2>
+              <div className="space-y-5">
                 <Field label="Default comment status">
                   <select value={form.default_comment_status} onChange={(e) => patch("default_comment_status", e.target.value)} className={selectCls}>
                     <option value="open">Open</option>
@@ -167,8 +167,8 @@ export function SiteSettingsScreen() {
 
             {/* Date/Time */}
             <section>
-              <h2 className="text-sm font-semibold text-[var(--text-primary)] mb-4 pb-2 border-b border-[var(--border-subtle)]">Date & Time</h2>
-              <div className="space-y-4">
+              <h2 className="text-base font-semibold text-[var(--text-primary)] mb-5 pb-2 border-b border-[var(--border-subtle)]">Date & Time</h2>
+              <div className="space-y-5">
                 <Field label="Timezone">
                   <input value={form.timezone} onChange={(e) => patch("timezone", e.target.value)} className={inputCls} placeholder="UTC, America/New_York…" />
                 </Field>
@@ -192,13 +192,13 @@ export function SiteSettingsScreen() {
   );
 }
 
-const inputCls = "h-9 px-3 rounded-md text-sm bg-[var(--bg-tertiary)] border border-[var(--border-default)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--text-primary)] focus:ring-1 focus:ring-[var(--text-primary)] transition-colors w-full";
-const selectCls = "h-9 px-3 rounded-md text-sm bg-[var(--bg-tertiary)] border border-[var(--border-default)] text-[var(--text-primary)] focus:outline-none focus:border-[var(--text-primary)]";
+const inputCls = "h-11 px-4 rounded-md text-base bg-[var(--bg-tertiary)] border border-[var(--border-default)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--text-primary)] focus:ring-1 focus:ring-[var(--text-primary)] transition-colors w-full";
+const selectCls = "h-11 px-4 rounded-md text-base bg-[var(--bg-tertiary)] border border-[var(--border-default)] text-[var(--text-primary)] focus:outline-none focus:border-[var(--text-primary)]";
 
 function Field({ label, children, required }: { label: string; children: React.ReactNode; required?: boolean }) {
   return (
-    <div className="flex items-start gap-4">
-      <label className="w-40 shrink-0 pt-2 text-xs text-[var(--text-secondary)]">
+    <div className="flex items-start gap-5">
+      <label className="w-44 shrink-0 pt-2.5 text-sm text-[var(--text-secondary)]">
         {label}{required && <span className="text-[var(--status-red)] ml-0.5">*</span>}
       </label>
       <div className="flex-1">{children}</div>

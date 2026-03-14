@@ -70,24 +70,24 @@ export function DashboardScreen() {
         </div>
       }
     >
-      <div className="p-6 flex flex-col gap-6 max-w-5xl">
+      <div className="p-8 flex flex-col gap-8 max-w-5xl">
         {/* Hero row */}
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-lg font-semibold text-[var(--text-primary)]">{site.name}</h2>
-            <p className="text-sm text-[var(--text-muted)]">{site.url}</p>
+            <h2 className="text-xl font-semibold text-[var(--text-primary)]">{site.name}</h2>
+            <p className="text-base text-[var(--text-muted)] mt-0.5">{site.url}</p>
           </div>
         </div>
 
         {/* Quick actions */}
         <div className="flex gap-3">
-          <Button variant="outline" size="sm" icon={<Plus size={14} />} onClick={() => navigate("/posts/new")}>
+          <Button variant="outline" size="sm" icon={<Plus size={15} />} onClick={() => navigate("/posts/new")}>
             New Post
           </Button>
-          <Button variant="outline" size="sm" icon={<FileText size={14} />} onClick={() => navigate("/pages/new")}>
+          <Button variant="outline" size="sm" icon={<FileText size={15} />} onClick={() => navigate("/pages/new")}>
             New Page
           </Button>
-          <Button variant="outline" size="sm" icon={<Image size={14} />} onClick={() => navigate("/media")}>
+          <Button variant="outline" size="sm" icon={<Image size={15} />} onClick={() => navigate("/media")}>
             Upload Media
           </Button>
         </div>
@@ -95,11 +95,11 @@ export function DashboardScreen() {
         {/* Pending comments alert */}
         {(commentsQ.data?.length ?? 0) > 0 && (
           <div
-            className="px-4 py-3 rounded-lg border flex items-center justify-between cursor-pointer hover:bg-[var(--status-amber-bg)] transition-colors"
+            className="px-5 py-4 rounded-lg border flex items-center justify-between cursor-pointer hover:bg-[var(--status-amber-bg)] transition-colors"
             style={{ background: "var(--status-amber-bg)", borderColor: "color-mix(in srgb, var(--status-amber) 20%, transparent)" }}
             onClick={() => navigate("/comments")}
           >
-            <p className="text-sm text-[var(--status-amber)] font-medium">
+            <p className="text-base text-[var(--status-amber)] font-medium">
               {commentsQ.data!.length} comment{commentsQ.data!.length !== 1 ? "s" : ""} pending moderation
             </p>
             <Button variant="ghost" size="sm" className="text-[var(--status-amber)]">Review →</Button>
@@ -108,8 +108,8 @@ export function DashboardScreen() {
 
         {/* Recent posts */}
         <section>
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="text-sm font-semibold text-[var(--text-primary)]">Recent Posts</h3>
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-base font-semibold text-[var(--text-primary)]">Recent Posts</h3>
             <Button variant="ghost" size="sm" onClick={() => navigate("/posts")}>
               View all →
             </Button>
@@ -127,13 +127,13 @@ export function DashboardScreen() {
             />
           ) : (
             <div className="border border-[var(--border-subtle)] rounded-lg overflow-hidden">
-              <table className="w-full text-sm">
+              <table className="w-full">
                 <thead>
                   <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-secondary)]">
-                    <th className="text-left px-4 py-2.5 text-xs font-medium text-[var(--text-muted)] uppercase tracking-wide">Title</th>
-                    <th className="text-left px-4 py-2.5 text-xs font-medium text-[var(--text-muted)] uppercase tracking-wide">Status</th>
-                    <th className="text-left px-4 py-2.5 text-xs font-medium text-[var(--text-muted)] uppercase tracking-wide">Date</th>
-                    <th className="text-right px-4 py-2.5 text-xs font-medium text-[var(--text-muted)] uppercase tracking-wide">Actions</th>
+                    <th className="text-left px-5 py-3 text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide">Title</th>
+                    <th className="text-left px-5 py-3 text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide">Status</th>
+                    <th className="text-left px-5 py-3 text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide">Date</th>
+                    <th className="text-right px-5 py-3 text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -142,18 +142,18 @@ export function DashboardScreen() {
                       key={post.id}
                       className="border-b border-[var(--border-subtle)] last:border-0 hover:bg-[var(--bg-hover)] transition-colors group"
                     >
-                      <td className="px-4 py-3">
+                      <td className="px-5 py-4">
                         <span className="font-medium text-[var(--text-primary)] truncate block max-w-[300px]">
                           {post.title.rendered || "(no title)"}
                         </span>
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-5 py-4">
                         <Badge variant={statusToBadgeVariant(post.status)}>{post.status}</Badge>
                       </td>
-                      <td className="px-4 py-3 text-[var(--text-muted)] text-xs">
+                      <td className="px-5 py-4 text-[var(--text-muted)] text-sm">
                         {formatRelativeTime(post.date)}
                       </td>
-                      <td className="px-4 py-3 text-right">
+                      <td className="px-5 py-4 text-right">
                         <Button
                           variant="ghost"
                           size="sm"
@@ -185,9 +185,9 @@ function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center py-12 px-4 border border-[var(--border-subtle)] rounded-lg bg-[var(--bg-secondary)]">
-      <p className="text-sm font-medium text-[var(--text-primary)] mb-1">{title}</p>
-      {description && <p className="text-xs text-[var(--text-muted)] mb-4 text-center">{description}</p>}
+    <div className="flex flex-col items-center justify-center py-14 px-4 border border-[var(--border-subtle)] rounded-lg bg-[var(--bg-secondary)]">
+      <p className="text-base font-medium text-[var(--text-primary)] mb-1.5">{title}</p>
+      {description && <p className="text-sm text-[var(--text-muted)] mb-5 text-center">{description}</p>}
       {action}
     </div>
   );
@@ -195,11 +195,11 @@ function EmptyState({
 
 function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
-    <div className="flex flex-col items-center justify-center py-8 px-4 border border-[var(--status-red)] border-opacity-20 rounded-lg bg-[var(--status-red-bg)]">
-      <p className="text-sm text-[var(--status-red)]">{message}</p>
+    <div className="flex flex-col items-center justify-center py-10 px-4 border border-[var(--status-red)] border-opacity-20 rounded-lg bg-[var(--status-red-bg)]">
+      <p className="text-base text-[var(--status-red)]">{message}</p>
       {onRetry && (
-        <Button variant="ghost" size="sm" onClick={onRetry} className="mt-2 text-[var(--status-red)]">
-          <RefreshCw size={13} /> Retry
+        <Button variant="ghost" size="sm" onClick={onRetry} className="mt-3 text-[var(--status-red)]">
+          <RefreshCw size={14} /> Retry
         </Button>
       )}
     </div>

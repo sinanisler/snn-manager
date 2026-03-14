@@ -154,14 +154,14 @@ export function MediaScreen() {
         {/* Main grid area */}
         <div className="flex-1 flex flex-col overflow-hidden">
           {/* Filters */}
-          <div className="flex items-center gap-1 px-6 pt-4 border-b border-[var(--border-subtle)]">
+          <div className="flex items-center gap-0.5 px-6 pt-4 border-b border-[var(--border-subtle)]">
             {filterTabs.map((tab) => (
               <button
                 key={tab.value}
                 onClick={() => { setFilter(tab.value); setPage(1); }}
-                className={`px-3 py-2 text-xs rounded-t-md transition-colors border-b-2 ${
+                className={`px-4 py-2.5 text-sm rounded-t-md transition-colors border-b-2 -mb-px ${
                   filter === tab.value
-                    ? "text-[var(--text-primary)] border-[var(--text-primary)]"
+                    ? "text-[var(--text-primary)] border-[var(--text-primary)] font-medium"
                     : "text-[var(--text-muted)] border-transparent hover:text-[var(--text-primary)]"
                 }`}
               >
@@ -171,18 +171,18 @@ export function MediaScreen() {
           </div>
 
           {/* Search + info */}
-          <div className="flex items-center gap-3 px-6 py-3 border-b border-[var(--border-subtle)]">
-            <div className="relative flex-1 max-w-xs">
-              <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
+          <div className="flex items-center gap-3 px-6 py-3.5 border-b border-[var(--border-subtle)]">
+            <div className="relative flex-1 max-w-sm">
+              <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
               <input
                 type="text"
                 placeholder="Search media…"
                 value={search}
                 onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-                className="w-full h-8 pl-8 pr-3 rounded-md text-sm bg-[var(--bg-tertiary)] border border-[var(--border-default)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--text-primary)] focus:ring-1 focus:ring-[var(--text-primary)]"
+                className="w-full h-10 pl-10 pr-4 rounded-md text-base bg-[var(--bg-tertiary)] border border-[var(--border-default)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--text-primary)] focus:ring-1 focus:ring-[var(--text-primary)]"
               />
             </div>
-            <span className="text-xs text-[var(--text-muted)]">{total} files</span>
+            <span className="text-sm text-[var(--text-muted)]">{total} files</span>
           </div>
 
           {/* Grid */}
@@ -194,10 +194,10 @@ export function MediaScreen() {
                 ))}
               </div>
             ) : items.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-20">
-                <Image size={40} className="text-[var(--text-muted)] mb-3" />
-                <p className="text-[var(--text-secondary)] text-sm mb-1">No media found</p>
-                <p className="text-[var(--text-muted)] text-xs mb-4">Upload files to your library</p>
+              <div className="flex flex-col items-center justify-center py-24">
+                <Image size={44} className="text-[var(--text-muted)] mb-4" />
+                <p className="text-[var(--text-secondary)] text-base mb-1.5">No media found</p>
+                <p className="text-[var(--text-muted)] text-sm mb-5">Upload files to your library</p>
                 <Button variant="primary" size="sm" onClick={() => fileInputRef.current?.click()}>
                   Upload
                 </Button>
@@ -240,8 +240,8 @@ export function MediaScreen() {
 
           {/* Pagination */}
           {totalPages > 1 && (
-            <div className="flex items-center justify-between px-6 py-3 border-t border-[var(--border-subtle)] bg-[var(--bg-secondary)] shrink-0">
-              <span className="text-xs text-[var(--text-muted)]">
+            <div className="flex items-center justify-between px-6 py-4 border-t border-[var(--border-subtle)] bg-[var(--bg-secondary)] shrink-0">
+              <span className="text-sm text-[var(--text-muted)]">
                 Page {page} of {totalPages}
               </span>
               <div className="flex items-center gap-2">
@@ -269,12 +269,12 @@ export function MediaScreen() {
 
         {/* Detail panel */}
         {selected && (
-          <div className="w-72 shrink-0 border-l border-[var(--border-subtle)] overflow-y-auto bg-[var(--bg-secondary)] p-4 space-y-4">
+          <div className="w-80 shrink-0 border-l border-[var(--border-subtle)] overflow-y-auto bg-[var(--bg-secondary)] p-5 space-y-5">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-medium text-[var(--text-primary)]">Attachment details</h3>
+              <h3 className="text-base font-medium text-[var(--text-primary)]">Attachment details</h3>
               <button
                 onClick={() => setSelected(null)}
-                className="text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                className="text-[var(--text-muted)] hover:text-[var(--text-primary)] text-lg leading-none"
               >
                 ✕
               </button>
@@ -288,10 +288,10 @@ export function MediaScreen() {
               />
             )}
 
-            <div className="space-y-1 text-xs">
+            <div className="space-y-2 text-sm">
               <div className="flex justify-between">
                 <span className="text-[var(--text-muted)]">Filename</span>
-                <span className="text-[var(--text-secondary)] truncate max-w-[140px]">{selected.title.rendered}</span>
+                <span className="text-[var(--text-secondary)] truncate max-w-[160px]">{selected.title.rendered}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-[var(--text-muted)]">Type</span>
@@ -322,7 +322,7 @@ export function MediaScreen() {
                 variant="outline"
                 size="sm"
                 className="w-full"
-                icon={<Copy size={13} />}
+                icon={<Copy size={14} />}
                 onClick={() => {
                   navigator.clipboard.writeText(selected.source_url);
                   toast({ type: "success", title: "URL copied" });
@@ -334,7 +334,7 @@ export function MediaScreen() {
                 variant="danger"
                 size="sm"
                 className="w-full"
-                icon={<Trash2 size={13} />}
+                icon={<Trash2 size={14} />}
                 onClick={() => deleteMutation.mutate(selected.id)}
                 loading={deleteMutation.isPending}
               >

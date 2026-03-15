@@ -1,5 +1,5 @@
 import { useAutoLock } from "./hooks/useAutoLock";
-import { useEffect } from "react";
+import { useEffect, lazy, Suspense } from "react";
 import { MemoryRouter, Routes, Route, Navigate, useNavigate, useLocation, useParams } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { listen } from "@tauri-apps/api/event";
@@ -14,7 +14,8 @@ import { WelcomeScreen, MasterPasswordScreen } from "./modules/onboarding/Onboar
 import { SiteUrlScreen, AppPasswordScreen, ConnectionVerifyScreen } from "./modules/onboarding/SiteConnect";
 import { DashboardScreen } from "./modules/dashboard/DashboardScreen";
 import { PostsScreen } from "./modules/posts/PostsScreen";
-import { PostEditor } from "./modules/posts/PostEditor";
+// Lazy-load PostEditor to avoid pulling in @wordpress/* packages at startup
+const PostEditor = lazy(() => import("./modules/posts/PostEditor").then((m) => ({ default: m.PostEditor })));
 import { MediaScreen } from "./modules/media/MediaScreen";
 import { CommentsScreen } from "./modules/comments/CommentsScreen";
 import { UsersScreen } from "./modules/users/UsersScreen";
@@ -106,11 +107,11 @@ function AppRoutes() {
       <Route path="/onboarding/verify" element={<ConnectionVerifyScreen />} />
       <Route path="/dashboard" element={<DashboardScreen />} />
       <Route path="/posts" element={<PostsScreen postType="post" />} />
-      <Route path="/posts/new" element={<PostEditor postType="post" />} />
-      <Route path="/posts/:id/edit" element={<PostEditor postType="post" />} />
+      <Route path="/posts/new" element={<Suspense fallback={null}><PostEditor postType="post" /></Suspense>} />
+      <Route path="/posts/:id/edit" element={<Suspense fallback={null}><PostEditor postType="post" /></Suspense>} />
       <Route path="/pages" element={<PostsScreen postType="page" />} />
-      <Route path="/pages/new" element={<PostEditor postType="page" />} />
-      <Route path="/pages/:id/edit" element={<PostEditor postType="page" />} />
+      <Route path="/pages/new" element={<Suspense fallback={null}><PostEditor postType="page" /></Suspense>} />
+      <Route path="/pages/:id/edit" element={<Suspense fallback={null}><PostEditor postType="page" /></Suspense>} />
       <Route path="/media" element={<MediaScreen />} />
       <Route path="/comments" element={<CommentsScreen />} />
       <Route path="/users" element={<UsersScreen />} />
@@ -120,8 +121,8 @@ function AppRoutes() {
       <Route path="/settings/site" element={<SiteSettingsScreen />} />
       <Route path="/settings/app" element={<AppSettingsScreen />} />
       <Route path="/cpt/:postType" element={<CptListScreen />} />
-      <Route path="/cpt/:postType/new" element={<CptEditorScreen />} />
-      <Route path="/cpt/:postType/:id/edit" element={<CptEditorScreen />} />
+      <Route path="/cpt/:postType/new" element={<Suspense fallback={null}><CptEditorScreen /></Suspense>} />
+      <Route path="/cpt/:postType/:id/edit" element={<Suspense fallback={null}><CptEditorScreen /></Suspense>} />
       <Route path="/woocommerce/products" element={<ProductsScreen />} />
       <Route path="/woocommerce/orders" element={<OrdersScreen />} />
       <Route path="/woocommerce/customers" element={<CustomersScreen />} />

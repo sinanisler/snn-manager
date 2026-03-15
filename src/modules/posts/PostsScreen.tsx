@@ -22,10 +22,12 @@ import {
 type StatusFilter = "all" | WPPostStatus;
 
 interface PostsScreenProps {
-  postType?: "post" | "page";
+  postType?: string;
+  restBase?: string;
+  cptLabel?: string;
 }
 
-export function PostsScreen({ postType = "post" }: PostsScreenProps) {
+export function PostsScreen({ postType = "post", restBase, cptLabel }: PostsScreenProps) {
   const navigate = useNavigate();
   const site = useSiteStore((s) => s.sites.find((x) => x.id === s.activeSiteId));
   const { toast } = useToast();
@@ -36,7 +38,12 @@ export function PostsScreen({ postType = "post" }: PostsScreenProps) {
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const PER_PAGE = 20;
-  const endpoint = postType === "page" ? "wp-json/wp/v2/pages" : "wp-json/wp/v2/posts";
+  // Resolve endpoint: use explicit restBase for CPTs, fallback to built-in logic
+  const endpoint = restBase
+    ? `wp-json/wp/v2/${restBase}`
+    : postType === "page"
+    ? "wp-json/wp/v2/pages"
+    : "wp-json/wp/v2/posts";
 
   const queryParams: Array<[string, string]> = [
     ["per_page", String(PER_PAGE)],
@@ -99,7 +106,9 @@ export function PostsScreen({ postType = "post" }: PostsScreenProps) {
     }
   }
 
-  const title = postType === "page" ? "Pages" : "Posts";
+  const isCpt = restBase !== undefined;
+  const baseRoute = isCpt ? `/cpt/${postType}` : postType === "page" ? "/pages" : "/posts";
+  const title = cptLabel ?? (postType === "page" ? "Pages" : "Posts");
 
   return (
     <AppShell
@@ -109,9 +118,9 @@ export function PostsScreen({ postType = "post" }: PostsScreenProps) {
           variant="primary"
           size="sm"
           icon={<Plus size={14} />}
-          onClick={() => navigate(`/${postType === "page" ? "pages" : "posts"}/new`)}
+          onClick={() => navigate(`${baseRoute}/new`)}
         >
-          New {postType}
+          New {cptLabel ?? postType}
         </Button>
       }
     >
@@ -178,7 +187,7 @@ export function PostsScreen({ postType = "post" }: PostsScreenProps) {
               <p className="text-[var(--text-muted)] text-sm mb-6">
                 {search ? "Try a different search term" : `Create your first ${postType}`}
               </p>
-              <Button variant="primary" size="sm" onClick={() => navigate(`/${postType === "page" ? "pages" : "posts"}/new`)}>
+              <Button variant="primary" size="sm" onClick={() => navigate(`${baseRoute}/new`)}>
                 Create {postType}
               </Button>
             </div>
@@ -217,7 +226,7 @@ export function PostsScreen({ postType = "post" }: PostsScreenProps) {
                         onClick={(e) => e.stopPropagation()}
                       />
                     </td>
-                    <td className="px-5 py-4 cursor-pointer" onClick={() => navigate(`/${postType === "page" ? "pages" : "posts"}/${post.id}/edit`)}>
+                    <td className="px-5 py-4 cursor-pointer" onClick={() => navigate(`${baseRoute}/${post.id}/edit`)}>
                       <span className="font-medium text-[var(--text-primary)] hover:underline">
                         {post.title.rendered || "(no title)"}
                       </span>
@@ -233,7 +242,7 @@ export function PostsScreen({ postType = "post" }: PostsScreenProps) {
                         <Button
                           variant="ghost"
                           size="sm"
-                          onClick={() => navigate(`/${postType === "page" ? "pages" : "posts"}/${post.id}/edit`)}
+                          onClick={() => navigate(`${baseRoute}/${post.id}/edit`)}
                         >
                           Edit
                         </Button>

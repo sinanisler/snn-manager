@@ -81,7 +81,7 @@ export interface WPMedia {
   status: string;
   type: string;
   link?: string;
-  title: { rendered: string };
+  title: { rendered: string; raw?: string };
   author: number;
   caption: { rendered: string; raw?: string };
   description: { rendered: string; raw?: string };
@@ -389,8 +389,19 @@ export interface ApiError {
   code?: number;
 }
 
+export interface WPTaxonomy {
+  name: string;
+  slug: string;
+  description?: string;
+  rest_base: string;
+  rest_namespace?: string;
+  types: string[];
+  hierarchical: boolean;
+}
+
 export interface SiteCapabilities {
   hasWooCommerce: boolean;
   customPostTypes: WPPostType[];
+  customTaxonomies: WPTaxonomy[];
   namespaces: string[];
 }

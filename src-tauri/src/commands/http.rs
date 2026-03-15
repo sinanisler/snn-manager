@@ -276,15 +276,22 @@ pub async fn verify_credentials_direct(
         .await
         .map_err(|e| format!("CONNECTION_FAILED: {e}"))?;
 
-    match response.status().as_u16() {
+    let status_code = response.status().as_u16();
+    // Always read the body — WP error JSON contains the exact reason
+    let body = response.text().await.unwrap_or_else(|_| String::new());
+
+    match status_code {
         200 => {
-            let json: Value = response.json().await
-                .map_err(|_| "INVALID_RESPONSE".to_string())?;
+            let json: Value = serde_json::from_str(&body)
+                .map_err(|_| "INVALID_RESPONSE: Server returned non-JSON data".to_string())?;
             Ok(json)
         }
-        401 => Err("INVALID_CREDENTIALS".to_string()),
-        403 => Err("APP_PASSWORDS_DISABLED".to_string()),
-        _ => Err(format!("HTTP_{}", response.status().as_u16())),
+        401 => Err(format!("HTTP_401: {}", body)),
+        403 => Err(format!("HTTP_403: {}", body)),
+        404 => Err(format!("HTTP_404: {}", body)),
+        429 => Err(format!("HTTP_429: {}", body)),
+        500 | 502 | 503 => Err(format!("HTTP_{}: Server error — {}", status_code, body)),
+        _ => Err(format!("HTTP_{}: {}", status_code, body)),
     }
 }
 

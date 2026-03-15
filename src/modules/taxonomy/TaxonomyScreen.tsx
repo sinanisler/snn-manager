@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useParams } from "react-router-dom";
 import { useSiteStore } from "../../store/sites";
 import { wpRequest, wpRequestPaginated } from "../../api/client";
 import { AppShell } from "../../components/layout/AppShell";
@@ -20,7 +21,7 @@ import {
 } from "lucide-react";
 
 interface TaxonomyScreenProps {
-  type: "categories" | "tags";
+  type: "categories" | "tags" | "custom";
 }
 
 type Term = WPCategory | WPTag;
@@ -39,7 +40,11 @@ interface TermForm {
 const EMPTY_FORM: TermForm = { name: "", slug: "", description: "", parent: 0 };
 
 export function TaxonomyScreen({ type }: TaxonomyScreenProps) {
+  const { taxonomySlug } = useParams<{ taxonomySlug?: string }>();
   const site = useSiteStore((s) => s.sites.find((x) => x.id === s.activeSiteId));
+  const capsMap = useSiteStore((s) => s.capabilities);
+  const activeSiteId = useSiteStore((s) => s.activeSiteId);
+  const caps = activeSiteId ? capsMap[activeSiteId] : undefined;
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -51,12 +56,25 @@ export function TaxonomyScreen({ type }: TaxonomyScreenProps) {
   const [showForm, setShowForm] = useState(false);
   const PER_PAGE = 20;
 
-  const endpoint = type === "categories" ? "wp-json/wp/v2/categories" : "wp-json/wp/v2/tags";
+  // For custom taxonomy, look up its rest_base from capabilities
+  const customTax = type === "custom" && taxonomySlug
+    ? caps?.customTaxonomies?.find((t) => t.slug === taxonomySlug)
+    : undefined;
+
+  const endpoint = type === "categories"
+    ? "wp-json/wp/v2/categories"
+    : type === "tags"
+    ? "wp-json/wp/v2/tags"
+    : customTax
+    ? `wp-json/wp/v2/${customTax.rest_base}`
+    : "wp-json/wp/v2/tags"; // fallback
+
+  const isHierarchical = type === "categories" || (customTax?.hierarchical ?? false);
 
   const params: Array<[string, string]> = [
     ["per_page", String(PER_PAGE)],
     ["page", String(page)],
-    ["_fields", type === "categories" ? "id,name,slug,description,count,parent" : "id,name,slug,description,count"],
+    ["_fields", isHierarchical ? "id,name,slug,description,count,parent" : "id,name,slug,description,count"],
     ["orderby", "name"],
     ["order", "asc"],
   ];
@@ -134,12 +152,13 @@ export function TaxonomyScreen({ type }: TaxonomyScreenProps) {
   const total = termsQ.data?.total ?? 0;
   const totalPages = termsQ.data?.totalPages ?? 1;
   const items = termsQ.data?.data ?? [];
-  const Icon = type === "categories" ? FolderOpen : Tag;
-  const label = type === "categories" ? "Category" : "Tag";
+  const Icon = type === "categories" || isHierarchical ? FolderOpen : Tag;
+  const label = type === "categories" ? "Category" : type === "tags" ? "Tag" : (customTax?.name?.replace(/s$/, "") ?? "Term");
+  const screenTitle = type === "categories" ? "Categories" : type === "tags" ? "Tags" : (customTax?.name ?? "Taxonomy");
 
   return (
     <AppShell
-      title={type === "categories" ? "Categories" : "Tags"}
+      title={screenTitle}
       actions={
         <Button
           variant="primary"
@@ -190,7 +209,7 @@ export function TaxonomyScreen({ type }: TaxonomyScreenProps) {
             ) : items.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-28">
                 <Icon size={44} className="text-[var(--text-muted)] mb-4" />
-                <p className="text-[var(--text-secondary)] text-base mb-6">No {type} found</p>
+                <p className="text-[var(--text-secondary)] text-base mb-6">No {screenTitle.toLowerCase()} found</p>
                 <Button variant="primary" size="sm" onClick={() => { setForm(EMPTY_FORM); setEditId(null); setShowForm(true); }}>
                   Create {label}
                 </Button>
@@ -209,7 +228,7 @@ export function TaxonomyScreen({ type }: TaxonomyScreenProps) {
                     </th>
                     <th className="text-left px-5 py-4 text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">Name</th>
                     <th className="text-left px-5 py-4 text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">Slug</th>
-                    {type === "categories" && (
+                    {isHierarchical && (
                       <th className="text-left px-5 py-4 text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">Parent</th>
                     )}
                     <th className="text-right px-5 py-4 text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">Posts</th>
@@ -236,7 +255,7 @@ export function TaxonomyScreen({ type }: TaxonomyScreenProps) {
                         <span className="font-medium text-[var(--text-primary)] text-sm">{term.name}</span>
                       </td>
                       <td className="px-5 py-4 text-[var(--text-muted)] text-sm font-mono">{term.slug}</td>
-                      {type === "categories" && (
+                      {isHierarchical && (
                         <td className="px-5 py-4 text-[var(--text-muted)] text-sm">
                           {isCategory(term) && term.parent ? `#${term.parent}` : "–"}
                         </td>
@@ -311,9 +330,9 @@ export function TaxonomyScreen({ type }: TaxonomyScreenProps) {
                   placeholder="Optional description"
                 />
               </div>
-              {type === "categories" && (
+              {isHierarchical && (
                 <div>
-                  <label className="block text-sm text-[var(--text-muted)] mb-1.5">Parent category</label>
+                  <label className="block text-sm text-[var(--text-muted)] mb-1.5">Parent term</label>
                   <select
                     value={form.parent}
                     onChange={(e) => setForm({ ...form, parent: Number(e.target.value) })}

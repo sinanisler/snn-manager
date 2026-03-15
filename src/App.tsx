@@ -1,8 +1,9 @@
 import { useAutoLock } from "./hooks/useAutoLock";
 import { useEffect } from "react";
-import { MemoryRouter, Routes, Route, Navigate, useNavigate, useLocation } from "react-router-dom";
+import { MemoryRouter, Routes, Route, Navigate, useNavigate, useLocation, useParams } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { listen } from "@tauri-apps/api/event";
+import { useSiteStore } from "./store/sites";
 import { ToastProvider } from "./components/ui/Toast";
 import { DebugConsole } from "./components/ui/DebugConsole";
 import { useSessionStore } from "./store/session";
@@ -103,8 +104,12 @@ function AppRoutes() {
       <Route path="/users" element={<UsersScreen />} />
       <Route path="/taxonomy/categories" element={<TaxonomyScreen type="categories" />} />
       <Route path="/taxonomy/tags" element={<TaxonomyScreen type="tags" />} />
+      <Route path="/taxonomy/:taxonomySlug" element={<TaxonomyScreen type="custom" />} />
       <Route path="/settings/site" element={<SiteSettingsScreen />} />
       <Route path="/settings/app" element={<AppSettingsScreen />} />
+      <Route path="/cpt/:postType" element={<CptListScreen />} />
+      <Route path="/cpt/:postType/new" element={<CptEditorScreen />} />
+      <Route path="/cpt/:postType/:id/edit" element={<CptEditorScreen />} />
       <Route path="/woocommerce/products" element={<ProductsScreen />} />
       <Route path="/woocommerce/orders" element={<OrdersScreen />} />
       <Route path="/woocommerce/customers" element={<CustomersScreen />} />
@@ -130,3 +135,23 @@ function App() {
 }
 
 export default App;
+
+// ----- Custom Post Type wrappers (use URL param to determine which CPT) -----
+
+function CptListScreen() {
+  const { postType = "" } = useParams<{ postType: string }>();
+  const capsMap = useSiteStore((s) => s.capabilities);
+  const activeSiteId = useSiteStore((s) => s.activeSiteId);
+  const caps = activeSiteId ? capsMap[activeSiteId] : undefined;
+  const cpt = caps?.customPostTypes.find((t) => t.slug === postType);
+  return <PostsScreen postType={postType} restBase={cpt?.rest_base} cptLabel={cpt?.name} />;
+}
+
+function CptEditorScreen() {
+  const { postType = "" } = useParams<{ postType: string }>();
+  const capsMap = useSiteStore((s) => s.capabilities);
+  const activeSiteId = useSiteStore((s) => s.activeSiteId);
+  const caps = activeSiteId ? capsMap[activeSiteId] : undefined;
+  const cpt = caps?.customPostTypes.find((t) => t.slug === postType);
+  return <PostEditor postType={postType} restBase={cpt?.rest_base} cptLabel={cpt?.name} />;
+}

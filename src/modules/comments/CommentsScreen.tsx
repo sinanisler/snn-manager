@@ -18,6 +18,7 @@ import {
   ChevronRight,
   MessageCircle,
   RefreshCw,
+  Pencil,
 } from "lucide-react";
 
 type CommentFilter = "all" | "hold" | "approve" | "spam" | "trash";
@@ -31,6 +32,8 @@ export function CommentsScreen() {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<Set<number>>(new Set());
+  const [editingComment, setEditingComment] = useState<WPComment | null>(null);
+  const [editContent, setEditContent] = useState("");
   const PER_PAGE = 20;
 
   const params: Array<[string, string]> = [
@@ -67,6 +70,22 @@ export function CommentsScreen() {
       toast({ type: "success", title: "Comment updated" });
     },
     onError: (err: Error) => toast({ type: "error", title: "Failed", description: err.message }),
+  });
+
+  const editContentMutation = useMutation({
+    mutationFn: ({ id, content }: { id: number; content: string }) =>
+      wpRequest({
+        site: site!,
+        method: "PUT",
+        endpoint: `wp-json/wp/v2/comments/${id}`,
+        body: { content },
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["comments", site?.id] });
+      setEditingComment(null);
+      toast({ type: "success", title: "Comment saved" });
+    },
+    onError: (err: Error) => toast({ type: "error", title: "Save failed", description: err.message }),
   });
 
   const deleteMutation = useMutation({
@@ -245,6 +264,14 @@ export function CommentsScreen() {
                     </td>
                     <td className="px-5 py-4 text-right">
                       <div className="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          icon={<Pencil size={14} />}
+                          onClick={() => { setEditingComment(comment); setEditContent(stripHtml(comment.content.rendered)); }}
+                        >
+                          Edit
+                        </Button>
                         {comment.status !== "approved" && (
                           <Button
                             variant="ghost"
@@ -293,6 +320,43 @@ export function CommentsScreen() {
           </div>
         )}
       </div>
+
+      {/* Edit comment modal */}
+      {editingComment && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60" onClick={() => setEditingComment(null)}>
+          <div
+            className="bg-[var(--bg-secondary)] border border-[var(--border-default)] rounded-xl p-6 w-[560px] shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <h3 className="text-base font-semibold text-[var(--text-primary)]">Edit Comment</h3>
+                <p className="text-sm text-[var(--text-muted)] mt-0.5">by {editingComment.author_name}</p>
+              </div>
+              <button onClick={() => setEditingComment(null)} className="text-[var(--text-muted)] hover:text-[var(--text-primary)] text-lg leading-none">✕</button>
+            </div>
+            <textarea
+              value={editContent}
+              onChange={(e) => setEditContent(e.target.value)}
+              rows={6}
+              className="w-full px-4 py-3 rounded-md text-base bg-[var(--bg-tertiary)] border border-[var(--border-default)] text-[var(--text-primary)] resize-y focus:outline-none focus:border-[var(--text-primary)] mb-4"
+              placeholder="Comment content…"
+            />
+            <div className="flex justify-end gap-2">
+              <Button variant="ghost" size="sm" onClick={() => setEditingComment(null)}>Cancel</Button>
+              <Button
+                variant="primary"
+                size="sm"
+                loading={editContentMutation.isPending}
+                onClick={() => editContentMutation.mutate({ id: editingComment.id, content: editContent })}
+                disabled={!editContent.trim()}
+              >
+                Save changes
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </AppShell>
   );
 }

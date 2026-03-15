@@ -218,6 +218,7 @@ export function AppPasswordScreen() {
       const caps: SiteCapabilities = {
         hasWooCommerce,
         customPostTypes,
+        customTaxonomies: [],
         namespaces,
       };
 

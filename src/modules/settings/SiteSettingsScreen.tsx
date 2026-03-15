@@ -1,13 +1,15 @@
 import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useSiteStore } from "../../store/sites";
-import { wpRequest } from "../../api/client";
+import { wpRequest, keychain } from "../../api/client";
 import { AppShell } from "../../components/layout/AppShell";
 import { Button } from "../../components/ui/Button";
 import { Skeleton } from "../../components/ui/Skeleton";
 import { useToast } from "../../components/ui/Toast";
 import type { WPSettings } from "../../types/wordpress";
-import { Save, RefreshCw } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
+import { Save, RefreshCw, Trash2, AlertTriangle } from "lucide-react";
 
 interface SiteForm {
   title: string;
@@ -41,8 +43,33 @@ const EMPTY: SiteForm = {
 
 export function SiteSettingsScreen() {
   const site = useSiteStore((s) => s.sites.find((x) => x.id === s.activeSiteId));
+  const { removeSite, sites } = useSiteStore();
   const { toast } = useToast();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [form, setForm] = useState<SiteForm>(EMPTY);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+
+  async function handleRemoveSite() {
+    if (!site) return;
+    setDeleting(true);
+    try {
+      // Delete the stored keychain credential so no orphaned secrets remain
+      await keychain.delete(site.id);
+    } catch {
+      // Credential may already be gone — proceed anyway
+    }
+    // Remove from store (clears capabilities too)
+    removeSite(site.id);
+    // Purge all cached queries for this site
+    queryClient.removeQueries();
+    toast({ type: "success", title: `"${site.name}" removed` });
+    // Navigate: if other sites remain the store already switched activeSiteId;
+    // otherwise go back to onboarding
+    const remaining = sites.filter((s) => s.id !== site.id);
+    navigate(remaining.length > 0 ? "/dashboard" : "/onboarding/url", { replace: true });
+  }
 
   const settingsQ = useQuery({
     queryKey: ["site-settings", site?.id],
@@ -187,6 +214,59 @@ export function SiteSettingsScreen() {
             </section>
           </>
         )}
+
+        {/* ── Danger Zone ─────────────────────────────────────── */}
+        <section>
+          <h2 className="text-base font-semibold pb-2 border-b mb-5" style={{ color: "var(--status-red)", borderColor: "color-mix(in srgb, var(--status-red) 25%, transparent)" }}>
+            Danger Zone
+          </h2>
+
+          {!confirmDelete ? (
+            <div className="flex items-start justify-between gap-4 p-5 rounded-xl border" style={{ borderColor: "color-mix(in srgb, var(--status-red) 20%, transparent)", background: "var(--status-red-bg)" }}>
+              <div>
+                <p className="text-sm font-semibold text-[var(--text-primary)]">Remove this site</p>
+                <p className="text-sm text-[var(--text-muted)] mt-0.5">
+                  Removes <strong className="text-[var(--text-primary)]">{site?.name || site?.url}</strong> from the app and permanently deletes the stored App Password from the OS keychain. Your live WordPress site is not affected.
+                </p>
+              </div>
+              <Button
+                variant="danger"
+                size="sm"
+                icon={<Trash2 size={14} />}
+                onClick={() => setConfirmDelete(true)}
+                className="shrink-0"
+              >
+                Remove site
+              </Button>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-4 p-5 rounded-xl border" style={{ borderColor: "color-mix(in srgb, var(--status-red) 40%, transparent)", background: "var(--status-red-bg)" }}>
+              <div className="flex items-start gap-3">
+                <AlertTriangle size={18} className="text-[var(--status-red)] shrink-0 mt-0.5" />
+                <div>
+                  <p className="text-sm font-semibold text-[var(--text-primary)]">Are you absolutely sure?</p>
+                  <p className="text-sm text-[var(--text-muted)] mt-0.5">
+                    This will remove <strong className="text-[var(--text-primary)]">{site?.name || site?.url}</strong> and delete the stored App Password from your OS keychain. This cannot be undone.
+                  </p>
+                </div>
+              </div>
+              <div className="flex gap-2 justify-end">
+                <Button variant="ghost" size="sm" onClick={() => setConfirmDelete(false)} disabled={deleting}>
+                  Cancel
+                </Button>
+                <Button
+                  variant="danger"
+                  size="sm"
+                  icon={<Trash2 size={14} />}
+                  loading={deleting}
+                  onClick={handleRemoveSite}
+                >
+                  Yes, remove site
+                </Button>
+              </div>
+            </div>
+          )}
+        </section>
       </div>
     </AppShell>
   );

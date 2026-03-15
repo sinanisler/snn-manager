@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useSiteStore } from "../../store/sites";
@@ -10,6 +10,7 @@ import { useToast } from "../../components/ui/Toast";
 import { Skeleton } from "../../components/ui/Skeleton";
 import { formatRelativeTime, stripHtml, truncate } from "../../lib/utils";
 import type { WPPost, WPCategory, WPTag, WPPostStatus } from "../../types/wordpress";
+import MarkdownIt from "markdown-it";
 import {
   Save,
   Globe,
@@ -21,10 +22,24 @@ import {
   ChevronDown,
   ChevronUp,
   X,
+  Bold,
+  Italic,
+  Quote,
+  Code,
+  Link,
+  List,
+  ListOrdered,
+  Eye,
+  EyeOff,
+  Minus,
 } from "lucide-react";
 
+const md = new MarkdownIt({ html: false, breaks: true, linkify: true });
+
 interface PostEditorProps {
-  postType?: "post" | "page";
+  postType?: string;
+  restBase?: string;
+  cptLabel?: string;
 }
 
 interface PostDraft {
@@ -38,14 +53,19 @@ interface PostDraft {
   slug: string;
 }
 
-export function PostEditor({ postType = "post" }: PostEditorProps) {
+export function PostEditor({ postType = "post", restBase, cptLabel }: PostEditorProps) {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const site = useSiteStore((s) => s.sites.find((x) => x.id === s.activeSiteId));
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const isNew = !id;
-  const endpoint = postType === "page" ? "wp-json/wp/v2/pages" : "wp-json/wp/v2/posts";
+  const isCpt = restBase !== undefined;
+  const endpoint = restBase
+    ? `wp-json/wp/v2/${restBase}`
+    : postType === "page"
+    ? "wp-json/wp/v2/pages"
+    : "wp-json/wp/v2/posts";
 
   const [draft, setDraft] = useState<PostDraft>({
     title: "",
@@ -60,6 +80,8 @@ export function PostEditor({ postType = "post" }: PostEditorProps) {
   const [isDirty, setIsDirty] = useState(false);
   const [showMeta, setShowMeta] = useState(true);
   const [tagInput, setTagInput] = useState("");
+  const [previewMode, setPreviewMode] = useState(false);
+  const contentRef = useRef<HTMLTextAreaElement>(null);
   const autoSaveRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastSavedRef = useRef<Date | null>(null);
 
@@ -67,6 +89,40 @@ export function PostEditor({ postType = "post" }: PostEditorProps) {
     setDraft((prev) => ({ ...prev, [key]: value }));
     setIsDirty(true);
   }
+
+  // Toolbar formatting helper
+  function applyFormat(before: string, after: string, example = "text") {
+    const el = contentRef.current;
+    if (!el) return;
+    const start = el.selectionStart;
+    const end = el.selectionEnd;
+    const selected = draft.content.slice(start, end) || example;
+    const newContent =
+      draft.content.slice(0, start) + before + selected + after + draft.content.slice(end);
+    patch("content", newContent);
+    // restore focus + selection after state update
+    requestAnimationFrame(() => {
+      el.focus();
+      el.setSelectionRange(start + before.length, start + before.length + selected.length);
+    });
+  }
+
+  function insertLinePrefix(prefix: string) {
+    const el = contentRef.current;
+    if (!el) return;
+    const start = el.selectionStart;
+    // walk back to start of line
+    let lineStart = start;
+    while (lineStart > 0 && draft.content[lineStart - 1] !== "\n") lineStart--;
+    const newContent = draft.content.slice(0, lineStart) + prefix + draft.content.slice(lineStart);
+    patch("content", newContent);
+    requestAnimationFrame(() => {
+      el.focus();
+      el.setSelectionRange(start + prefix.length, start + prefix.length);
+    });
+  }
+
+  const previewHtml = useMemo(() => md.render(draft.content || ""), [draft.content]);
 
   // Load existing post
   const postQ = useQuery({
@@ -152,7 +208,7 @@ export function PostEditor({ postType = "post" }: PostEditorProps) {
       queryClient.invalidateQueries({ queryKey: [postType + "s", site?.id] });
       const statusUsed = vars ?? draft.status;
       if (isNew) {
-        navigate(`/${postType === "page" ? "pages" : "posts"}/${saved.id}/edit`, { replace: true });
+        navigate(`${backRoute}/${saved.id}/edit`, { replace: true });
       }
       toast({ type: "success", title: statusUsed === "publish" ? "Published!" : "Saved" });
     },
@@ -204,8 +260,8 @@ export function PostEditor({ postType = "post" }: PostEditorProps) {
   };
 
   const isLoading = !isNew && postQ.isLoading;
-  const backRoute = postType === "page" ? "/pages" : "/posts";
-  const label = postType === "page" ? "Page" : "Post";
+  const backRoute = isCpt ? `/cpt/${postType}` : postType === "page" ? "/pages" : "/posts";
+  const label = cptLabel ?? (postType === "page" ? "Page" : "Post");
 
   return (
     <AppShell
@@ -283,14 +339,53 @@ export function PostEditor({ postType = "post" }: PostEditorProps) {
               {/* Divider */}
               <hr className="border-[var(--border-subtle)]" />
 
+              {/* Formatting toolbar */}
+              <div className="flex items-center gap-0.5 px-1 py-1.5 bg-[var(--bg-secondary)] border border-[var(--border-subtle)] rounded-lg flex-wrap">
+                <button title="Bold (Ctrl+B)" onClick={() => applyFormat("**", "**", "bold text")} className="p-1.5 rounded hover:bg-[var(--bg-hover)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"><Bold size={14} /></button>
+                <button title="Italic" onClick={() => applyFormat("_", "_", "italic text")} className="p-1.5 rounded hover:bg-[var(--bg-hover)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"><Italic size={14} /></button>
+                <span className="w-px h-4 bg-[var(--border-subtle)] mx-1" />
+                <button title="Heading 1" onClick={() => insertLinePrefix("# ")} className="p-1.5 rounded hover:bg-[var(--bg-hover)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors text-xs font-bold leading-none">H1</button>
+                <button title="Heading 2" onClick={() => insertLinePrefix("## ")} className="p-1.5 rounded hover:bg-[var(--bg-hover)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors text-xs font-bold leading-none">H2</button>
+                <button title="Heading 3" onClick={() => insertLinePrefix("### ")} className="p-1.5 rounded hover:bg-[var(--bg-hover)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors text-xs font-bold leading-none">H3</button>
+                <span className="w-px h-4 bg-[var(--border-subtle)] mx-1" />
+                <button title="Blockquote" onClick={() => insertLinePrefix("> ")} className="p-1.5 rounded hover:bg-[var(--bg-hover)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"><Quote size={14} /></button>
+                <button title="Inline code" onClick={() => applyFormat("`", "`", "code")} className="p-1.5 rounded hover:bg-[var(--bg-hover)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"><Code size={14} /></button>
+                <button title="Horizontal rule" onClick={() => { patch("content", draft.content + "\n\n---\n\n"); }} className="p-1.5 rounded hover:bg-[var(--bg-hover)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"><Minus size={14} /></button>
+                <span className="w-px h-4 bg-[var(--border-subtle)] mx-1" />
+                <button title="Bullet list" onClick={() => insertLinePrefix("- ")} className="p-1.5 rounded hover:bg-[var(--bg-hover)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"><List size={14} /></button>
+                <button title="Numbered list" onClick={() => insertLinePrefix("1. ")} className="p-1.5 rounded hover:bg-[var(--bg-hover)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"><ListOrdered size={14} /></button>
+                <button title="Link" onClick={() => applyFormat("[", "](url)", "link text")} className="p-1.5 rounded hover:bg-[var(--bg-hover)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"><Link size={14} /></button>
+                <span className="flex-1" />
+                <button
+                  title={previewMode ? "Edit" : "Preview"}
+                  onClick={() => setPreviewMode((p) => !p)}
+                  className={`flex items-center gap-1 px-2.5 py-1.5 rounded text-xs transition-colors ${
+                    previewMode
+                      ? "bg-[var(--bg-tertiary)] text-[var(--text-primary)] border border-[var(--border-default)]"
+                      : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                  }`}
+                >
+                  {previewMode ? <EyeOff size={13} /> : <Eye size={13} />}
+                  {previewMode ? "Edit" : "Preview"}
+                </button>
+              </div>
+
               {/* Content area */}
-              <textarea
-                value={draft.content}
-                onChange={(e) => patch("content", e.target.value)}
-                placeholder="Start writing…"
-                rows={24}
-                className="w-full bg-transparent border-none outline-none resize-y text-[var(--text-primary)] placeholder:text-[var(--text-muted)] text-base leading-relaxed font-mono"
-              />
+              {previewMode ? (
+                <div
+                  className="prose-preview min-h-[400px] px-1 py-2 text-[var(--text-primary)] text-base leading-relaxed"
+                  dangerouslySetInnerHTML={{ __html: previewHtml }}
+                />
+              ) : (
+                <textarea
+                  ref={contentRef}
+                  value={draft.content}
+                  onChange={(e) => patch("content", e.target.value)}
+                  placeholder="Start writing…"
+                  rows={24}
+                  className="w-full bg-transparent border-none outline-none resize-y text-[var(--text-primary)] placeholder:text-[var(--text-muted)] text-base leading-relaxed font-mono"
+                />
+              )}
 
               {/* Excerpt */}
               <details className="group">

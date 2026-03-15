@@ -45,6 +45,21 @@ export function UsersScreen() {
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const PER_PAGE = 20;
 
+  // Fetch the currently authenticated user so we can protect them from self-deletion
+  const currentUserQ = useQuery({
+    queryKey: ["current-user", site?.id],
+    enabled: !!site,
+    staleTime: 5 * 60_000,
+    queryFn: () =>
+      wpRequest<WPUser>({
+        site: site!,
+        method: "GET",
+        endpoint: "wp-json/wp/v2/users/me",
+        queryParams: [["context", "edit"]],
+      }),
+  });
+  const currentUserId = currentUserQ.data?.id;
+
   const params: Array<[string, string]> = [
     ["per_page", String(PER_PAGE)],
     ["page", String(page)],
@@ -207,12 +222,17 @@ export function UsersScreen() {
                     }`}
                   >
                     <td className="px-5 py-4 w-12">
-                      <input
-                        type="checkbox"
-                        checked={selected.has(user.id)}
-                        onChange={() => toggleSelect(user.id)}
-                        className="accent-white cursor-pointer w-4 h-4"
-                      />
+                      {/* Don't allow selecting administrators or the current user */}
+                      {user.id !== currentUserId && !(user.roles ?? []).includes("administrator") ? (
+                        <input
+                          type="checkbox"
+                          checked={selected.has(user.id)}
+                          onChange={() => toggleSelect(user.id)}
+                          className="accent-white cursor-pointer w-4 h-4"
+                        />
+                      ) : (
+                        <span className="w-4 h-4 block" />
+                      )}
                     </td>
                     <td className="px-5 py-4">
                       <div className="flex items-center gap-3">
@@ -252,14 +272,17 @@ export function UsersScreen() {
                         >
                           Role
                         </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => deleteMutation.mutate(user.id)}
-                          className="text-[var(--status-red)]"
-                        >
-                          <Trash2 size={14} />
-                        </Button>
+                        {/* Never show delete for the current user or for administrators */}
+                        {user.id !== currentUserId && !(user.roles ?? []).includes("administrator") && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => deleteMutation.mutate(user.id)}
+                            className="text-[var(--status-red)]"
+                          >
+                            <Trash2 size={14} />
+                          </Button>
+                        )}
                       </div>
                     </td>
                   </tr>

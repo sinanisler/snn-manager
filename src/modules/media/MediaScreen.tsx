@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useSiteStore } from "../../store/sites";
 import { wpRequest, wpRequestPaginated } from "../../api/client";
@@ -20,6 +20,7 @@ import {
   Video,
   Music,
   File,
+  Save,
 } from "lucide-react";
 
 type MediaFilter = "all" | "image" | "video" | "audio" | "application";
@@ -49,12 +50,26 @@ export function MediaScreen() {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<WPMedia | null>(null);
+  const [editTitle, setEditTitle] = useState("");
+  const [editAlt, setEditAlt] = useState("");
+  const [editCaption, setEditCaption] = useState("");
+  const [editDesc, setEditDesc] = useState("");
   const PER_PAGE = 24;
+
+  // sync edit fields when selection changes
+  useEffect(() => {
+    if (selected) {
+      setEditTitle(selected.title.raw ?? selected.title.rendered ?? "");
+      setEditAlt(selected.alt_text ?? "");
+      setEditCaption(selected.caption.raw ?? "");
+      setEditDesc(selected.description.raw ?? "");
+    }
+  }, [selected?.id]);
 
   const params: Array<[string, string]> = [
     ["per_page", String(PER_PAGE)],
     ["page", String(page)],
-    ["_fields", "id,title,source_url,mime_type,alt_text,date,media_details,link"],
+    ["_fields", "id,title,source_url,mime_type,alt_text,caption,description,date,media_details,link"],
   ];
   if (filter !== "all") params.push(["media_type", filter]);
   if (search) params.push(["search", search]);
@@ -70,6 +85,22 @@ export function MediaScreen() {
         queryParams: params,
       }),
     placeholderData: (prev) => prev,
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: ({ id, data }: { id: number; data: Record<string, unknown> }) =>
+      wpRequest<WPMedia>({
+        site: site!,
+        method: "PUT",
+        endpoint: `wp-json/wp/v2/media/${id}`,
+        body: data,
+      }),
+    onSuccess: (updated) => {
+      queryClient.invalidateQueries({ queryKey: ["media", site?.id] });
+      setSelected(updated);
+      toast({ type: "success", title: "Changes saved" });
+    },
+    onError: (err: Error) => toast({ type: "error", title: "Save failed", description: err.message }),
   });
 
   const deleteMutation = useMutation({
@@ -288,11 +319,45 @@ export function MediaScreen() {
               />
             )}
 
-            <div className="space-y-3 text-sm">
-              <div className="flex justify-between">
-                <span className="text-[var(--text-muted)]">Filename</span>
-                <span className="text-[var(--text-secondary)] truncate max-w-[160px]">{selected.title.rendered}</span>
+            <div className="space-y-4 text-sm">
+              <div>
+                <label className="block text-xs text-[var(--text-muted)] mb-1">Title</label>
+                <input
+                  type="text"
+                  value={editTitle}
+                  onChange={(e) => setEditTitle(e.target.value)}
+                  className="w-full px-3 py-2 rounded-md bg-[var(--bg-tertiary)] border border-[var(--border-default)] text-[var(--text-primary)] text-sm focus:outline-none focus:border-[var(--text-primary)]"
+                />
               </div>
+              <div>
+                <label className="block text-xs text-[var(--text-muted)] mb-1">Alt text</label>
+                <input
+                  type="text"
+                  value={editAlt}
+                  onChange={(e) => setEditAlt(e.target.value)}
+                  placeholder="Describe the image for screen readers…"
+                  className="w-full px-3 py-2 rounded-md bg-[var(--bg-tertiary)] border border-[var(--border-default)] text-[var(--text-primary)] text-sm placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--text-primary)]"
+                />
+              </div>
+              <div>
+                <label className="block text-xs text-[var(--text-muted)] mb-1">Caption</label>
+                <textarea
+                  value={editCaption}
+                  onChange={(e) => setEditCaption(e.target.value)}
+                  rows={2}
+                  className="w-full px-3 py-2 rounded-md bg-[var(--bg-tertiary)] border border-[var(--border-default)] text-[var(--text-primary)] text-sm resize-y focus:outline-none focus:border-[var(--text-primary)]"
+                />
+              </div>
+              <div>
+                <label className="block text-xs text-[var(--text-muted)] mb-1">Description</label>
+                <textarea
+                  value={editDesc}
+                  onChange={(e) => setEditDesc(e.target.value)}
+                  rows={3}
+                  className="w-full px-3 py-2 rounded-md bg-[var(--bg-tertiary)] border border-[var(--border-default)] text-[var(--text-primary)] text-sm resize-y focus:outline-none focus:border-[var(--text-primary)]"
+                />
+              </div>
+              <hr className="border-[var(--border-subtle)]" />
               <div className="flex justify-between">
                 <span className="text-[var(--text-muted)]">Type</span>
                 <span className="text-[var(--text-secondary)]">{selected.mime_type}</span>
@@ -318,6 +383,26 @@ export function MediaScreen() {
             </div>
 
             <div className="space-y-3">
+              <Button
+                variant="primary"
+                size="sm"
+                className="w-full"
+                icon={<Save size={14} />}
+                loading={updateMutation.isPending}
+                onClick={() =>
+                  updateMutation.mutate({
+                    id: selected.id,
+                    data: {
+                      title: editTitle,
+                      alt_text: editAlt,
+                      caption: editCaption,
+                      description: editDesc,
+                    },
+                  })
+                }
+              >
+                Save changes
+              </Button>
               <Button
                 variant="outline"
                 size="sm"

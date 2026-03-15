@@ -29,12 +29,18 @@ export const useSiteStore = create<SitesState>()(
         set((state) => ({ sites: [...state.sites, site] })),
 
       removeSite: (id) =>
-        set((state) => ({
-          sites: state.sites.filter((s) => s.id !== id),
-          activeSiteId: state.activeSiteId === id
-            ? state.sites.find((s) => s.id !== id)?.id ?? null
-            : state.activeSiteId,
-        })),
+        set((state) => {
+          const remaining = state.sites.filter((s) => s.id !== id);
+          const newCaps = { ...state.capabilities };
+          delete newCaps[id];
+          return {
+            sites: remaining,
+            activeSiteId: state.activeSiteId === id
+              ? remaining[0]?.id ?? null
+              : state.activeSiteId,
+            capabilities: newCaps,
+          };
+        }),
 
       updateSite: (id, updates) =>
         set((state) => ({

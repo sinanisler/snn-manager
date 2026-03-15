@@ -1,35 +1,177 @@
+import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useSiteStore } from "../../store/sites";
-import { wpRequest } from "../../api/client";
+import { useUiStore } from "../../store/ui";
+import { wpRequest, wpRequestPaginated } from "../../api/client";
 import { AppShell } from "../../components/layout/AppShell";
 import { Button } from "../../components/ui/Button";
 import { Badge, statusToBadgeVariant } from "../../components/ui/Badge";
 import { SkeletonTable } from "../../components/ui/Skeleton";
 import { formatRelativeTime } from "../../lib/utils";
-import type { WPPost, WPComment } from "../../types/wordpress";
+import type { WPPost, WPComment, WPMedia, WPUser } from "../../types/wordpress";
 import { useNavigate } from "react-router-dom";
-import { Plus, FileText, Image, RefreshCw } from "lucide-react";
+import {
+  Plus, FileText, Image, RefreshCw, Users, MessageSquare,
+  LayoutDashboard, BarChart2, Eye, EyeOff,
+} from "lucide-react";
+import {
+  AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip,
+  ResponsiveContainer,
+} from "recharts";
+
+// ── helpers ────────────────────────────────────────────────────────────────
+
+function sixMonthsAgo(): string {
+  const d = new Date();
+  d.setMonth(d.getMonth() - 5);
+  d.setDate(1);
+  d.setHours(0, 0, 0, 0);
+  return d.toISOString();
+}
+
+function getMonthKey(dateStr: string): string {
+  const d = new Date(dateStr);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+}
+
+function getLast6MonthKeys(): string[] {
+  const keys: string[] = [];
+  const now = new Date();
+  for (let i = 5; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    keys.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`);
+  }
+  return keys;
+}
+
+function formatMonthLabel(key: string): string {
+  const [y, m] = key.split("-");
+  return new Date(Number(y), Number(m) - 1, 1).toLocaleString("default", { month: "short" });
+}
+
+// ── Widget toggle button ───────────────────────────────────────────────────
+
+function WidgetToggle({ label, on, onToggle }: { label: string; on: boolean; onToggle: () => void }) {
+  return (
+    <button
+      onClick={onToggle}
+      className={`flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-md border transition-colors ${
+        on
+          ? "border-[var(--border-default)] text-[var(--text-secondary)] bg-[var(--bg-tertiary)]"
+          : "border-[var(--border-subtle)] text-[var(--text-muted)] bg-transparent opacity-60"
+      }`}
+    >
+      {on ? <Eye size={11} /> : <EyeOff size={11} />}
+      {label}
+    </button>
+  );
+}
+
+// ── Stat card ─────────────────────────────────────────────────────────────
+
+function StatCard({
+  label, value, icon, loading, onClick,
+}: {
+  label: string; value: number | undefined; icon: React.ReactNode;
+  loading: boolean; onClick?: () => void;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      disabled={!onClick}
+      className="flex-1 min-w-0 flex items-center gap-4 px-5 py-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] text-left hover:bg-[var(--bg-hover)] transition-colors disabled:cursor-default"
+    >
+      <div className="shrink-0 text-[var(--text-muted)]">{icon}</div>
+      <div className="min-w-0">
+        <div className="text-2xl font-bold text-[var(--text-primary)] leading-none">
+          {loading ? <span className="text-[var(--text-muted)]">—</span> : (value ?? "—")}
+        </div>
+        <div className="text-xs text-[var(--text-muted)] mt-1 uppercase tracking-wider">{label}</div>
+      </div>
+    </button>
+  );
+}
+
+// ── Main screen ────────────────────────────────────────────────────────────
 
 export function DashboardScreen() {
   const navigate = useNavigate();
   const site = useSiteStore((s) => s.sites.find((x) => x.id === s.activeSiteId));
+  const { dashboardWidgets, setDashboardWidget } = useUiStore();
 
-  // Queries
-  const postsQ = useQuery({
-    queryKey: ["posts", site?.id, "published"],
-    enabled: !!site,
+  // ── Stats (cheap: per_page=1 just for X-WP-Total) ──
+  const postsStatQ = useQuery({
+    queryKey: ["stat-posts", site?.id],
+    enabled: !!site && dashboardWidgets.stats,
+    queryFn: () => wpRequestPaginated<WPPost>({ site: site!, method: "GET", endpoint: "wp-json/wp/v2/posts", queryParams: [["per_page", "1"], ["status", "publish"]] }),
+  });
+  const pagesStatQ = useQuery({
+    queryKey: ["stat-pages", site?.id],
+    enabled: !!site && dashboardWidgets.stats,
+    queryFn: () => wpRequestPaginated<WPPost>({ site: site!, method: "GET", endpoint: "wp-json/wp/v2/pages", queryParams: [["per_page", "1"]] }),
+  });
+  const mediaStatQ = useQuery({
+    queryKey: ["stat-media", site?.id],
+    enabled: !!site && dashboardWidgets.stats,
+    queryFn: () => wpRequestPaginated<WPMedia>({ site: site!, method: "GET", endpoint: "wp-json/wp/v2/media", queryParams: [["per_page", "1"]] }),
+  });
+  const commentsStatQ = useQuery({
+    queryKey: ["stat-comments", site?.id],
+    enabled: !!site && dashboardWidgets.stats,
+    queryFn: () => wpRequestPaginated<WPComment>({ site: site!, method: "GET", endpoint: "wp-json/wp/v2/comments", queryParams: [["per_page", "1"]] }),
+  });
+  const usersStatQ = useQuery({
+    queryKey: ["stat-users", site?.id],
+    enabled: !!site && dashboardWidgets.stats,
+    queryFn: () => wpRequestPaginated<WPUser>({ site: site!, method: "GET", endpoint: "wp-json/wp/v2/users", queryParams: [["per_page", "1"]] }),
+  });
+
+  // ── Activity chart (last 6 months of posts) ──
+  const activityQ = useQuery({
+    queryKey: ["activity", site?.id],
+    enabled: !!site && dashboardWidgets.activityChart,
     queryFn: () =>
       wpRequest<WPPost[]>({
         site: site!,
         method: "GET",
         endpoint: "wp-json/wp/v2/posts",
-        queryParams: [["per_page", "5"], ["status", "publish,draft"]],
+        queryParams: [
+          ["per_page", "100"],
+          ["status", "publish"],
+          ["after", sixMonthsAgo()],
+          ["_fields", "id,date"],
+        ],
       }),
   });
 
+  const chartData = useMemo(() => {
+    const monthKeys = getLast6MonthKeys();
+    const counts: Record<string, number> = {};
+    monthKeys.forEach((k) => (counts[k] = 0));
+    (activityQ.data ?? []).forEach((p) => {
+      const k = getMonthKey(p.date);
+      if (k in counts) counts[k]++;
+    });
+    return monthKeys.map((k) => ({ month: formatMonthLabel(k), posts: counts[k] }));
+  }, [activityQ.data]);
+
+  // ── Recent posts ──
+  const postsQ = useQuery({
+    queryKey: ["posts", site?.id, "recent"],
+    enabled: !!site && dashboardWidgets.recentPosts,
+    queryFn: () =>
+      wpRequest<WPPost[]>({
+        site: site!,
+        method: "GET",
+        endpoint: "wp-json/wp/v2/posts",
+        queryParams: [["per_page", "8"], ["status", "publish,draft,pending,private"]],
+      }),
+  });
+
+  // ── Pending comments ──
   const commentsQ = useQuery({
     queryKey: ["comments", site?.id, "pending"],
-    enabled: !!site,
+    enabled: !!site && dashboardWidgets.pendingComments,
     queryFn: () =>
       wpRequest<WPComment[]>({
         site: site!,
@@ -58,118 +200,206 @@ export function DashboardScreen() {
     <AppShell
       title="Dashboard"
       actions={
-        <div className="flex items-center gap-2">
-          <Button
-            variant="primary"
-            size="sm"
-            icon={<Plus size={14} />}
-            onClick={() => navigate("/posts/new")}
-          >
+        <div className="flex items-center gap-2 flex-wrap">
+          {/* Widget toggles */}
+          <div className="flex items-center gap-1.5 mr-2">
+            <WidgetToggle label="Stats" on={dashboardWidgets.stats} onToggle={() => setDashboardWidget("stats", !dashboardWidgets.stats)} />
+            <WidgetToggle label="Chart" on={dashboardWidgets.activityChart} onToggle={() => setDashboardWidget("activityChart", !dashboardWidgets.activityChart)} />
+            <WidgetToggle label="Posts" on={dashboardWidgets.recentPosts} onToggle={() => setDashboardWidget("recentPosts", !dashboardWidgets.recentPosts)} />
+            <WidgetToggle label="Comments" on={dashboardWidgets.pendingComments} onToggle={() => setDashboardWidget("pendingComments", !dashboardWidgets.pendingComments)} />
+          </div>
+          <Button variant="primary" size="sm" icon={<Plus size={14} />} onClick={() => navigate("/posts/new")}>
             New post
           </Button>
         </div>
       }
     >
-      <div className="p-8 flex flex-col gap-8 max-w-5xl">
-        {/* Hero row */}
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-xl font-semibold text-[var(--text-primary)]">{site.name}</h2>
-            <p className="text-base text-[var(--text-muted)] mt-0.5">{site.url}</p>
-          </div>
-        </div>
-
-        {/* Quick actions */}
-        <div className="flex gap-3">
-          <Button variant="outline" size="sm" icon={<Plus size={15} />} onClick={() => navigate("/posts/new")}>
-            New Post
-          </Button>
-          <Button variant="outline" size="sm" icon={<FileText size={15} />} onClick={() => navigate("/pages/new")}>
-            New Page
-          </Button>
-          <Button variant="outline" size="sm" icon={<Image size={15} />} onClick={() => navigate("/media")}>
-            Upload Media
-          </Button>
-        </div>
-
-        {/* Pending comments alert */}
-        {(commentsQ.data?.length ?? 0) > 0 && (
-          <div
-            className="px-5 py-4 rounded-lg border flex items-center justify-between cursor-pointer hover:bg-[var(--status-amber-bg)] transition-colors"
-            style={{ background: "var(--status-amber-bg)", borderColor: "color-mix(in srgb, var(--status-amber) 20%, transparent)" }}
-            onClick={() => navigate("/comments")}
-          >
-            <p className="text-base text-[var(--status-amber)] font-medium">
-              {commentsQ.data!.length} comment{commentsQ.data!.length !== 1 ? "s" : ""} pending moderation
-            </p>
-            <Button variant="ghost" size="sm" className="text-[var(--status-amber)]">Review →</Button>
-          </div>
-        )}
-
-        {/* Recent posts */}
-        <section>
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-base font-semibold text-[var(--text-primary)]">Recent Posts</h3>
-            <Button variant="ghost" size="sm" onClick={() => navigate("/posts")}>
-              View all →
-            </Button>
+      <div className="overflow-y-auto h-full">
+        <div className="p-8 flex flex-col gap-8 max-w-6xl">
+          {/* Site hero */}
+          <div className="flex items-start justify-between">
+            <div>
+              <h2 className="text-xl font-semibold text-[var(--text-primary)]">{site.name}</h2>
+              <p className="text-sm text-[var(--text-muted)] mt-0.5">{site.url}</p>
+            </div>
+            <div className="flex gap-2">
+              <Button variant="outline" size="sm" icon={<Plus size={14} />} onClick={() => navigate("/posts/new")}>New Post</Button>
+              <Button variant="outline" size="sm" icon={<FileText size={14} />} onClick={() => navigate("/pages/new")}>New Page</Button>
+              <Button variant="outline" size="sm" icon={<Image size={14} />} onClick={() => navigate("/media")}>Upload</Button>
+            </div>
           </div>
 
-          {postsQ.isLoading ? (
-            <SkeletonTable rows={4} cols={4} />
-          ) : postsQ.isError ? (
-            <ErrorState message="Failed to load posts" onRetry={() => postsQ.refetch()} />
-          ) : postsQ.data?.length === 0 ? (
-            <EmptyState
-              title="No posts yet"
-              description="Create your first post to get started."
-              action={<Button variant="primary" size="sm" onClick={() => navigate("/posts/new")}>Create post</Button>}
-            />
-          ) : (
-            <div className="border border-[var(--border-subtle)] rounded-lg overflow-hidden">
-              <table className="w-full">
-                <thead>
-                  <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-secondary)]">
-                    <th className="text-left px-5 py-3.5 text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">Title</th>
-                    <th className="text-left px-5 py-3.5 text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">Status</th>
-                    <th className="text-left px-5 py-3.5 text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">Date</th>
-                    <th className="text-right px-5 py-3.5 text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {postsQ.data!.map((post) => (
-                    <tr
-                      key={post.id}
-                      className="border-b border-[var(--border-subtle)] last:border-0 hover:bg-[var(--bg-hover)] transition-colors group"
-                    >
-                      <td className="px-5 py-4">
-                        <span className="font-medium text-[var(--text-primary)] truncate block max-w-[300px]">
-                          {post.title.rendered || "(no title)"}
-                        </span>
-                      </td>
-                      <td className="px-5 py-4">
-                        <Badge variant={statusToBadgeVariant(post.status)}>{post.status}</Badge>
-                      </td>
-                      <td className="px-5 py-4 text-[var(--text-muted)] text-sm">
-                        {formatRelativeTime(post.date)}
-                      </td>
-                      <td className="px-5 py-4 text-right">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="opacity-0 group-hover:opacity-100 transition-opacity"
-                          onClick={() => navigate(`/posts/${post.id}/edit`)}
-                        >
-                          Edit
-                        </Button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+          {/* Stats widget */}
+          {dashboardWidgets.stats && (
+            <section>
+              <div className="flex items-center gap-2 mb-3">
+                <LayoutDashboard size={15} className="text-[var(--text-muted)]" />
+                <h3 className="text-sm font-semibold text-[var(--text-secondary)] uppercase tracking-wider">Overview</h3>
+              </div>
+              <div className="flex gap-3 flex-wrap">
+                <StatCard label="Published Posts" value={postsStatQ.data?.total} loading={postsStatQ.isLoading} icon={<FileText size={20} />} onClick={() => navigate("/posts")} />
+                <StatCard label="Pages" value={pagesStatQ.data?.total} loading={pagesStatQ.isLoading} icon={<FileText size={20} />} onClick={() => navigate("/pages")} />
+                <StatCard label="Media Files" value={mediaStatQ.data?.total} loading={mediaStatQ.isLoading} icon={<Image size={20} />} onClick={() => navigate("/media")} />
+                <StatCard label="Comments" value={commentsStatQ.data?.total} loading={commentsStatQ.isLoading} icon={<MessageSquare size={20} />} onClick={() => navigate("/comments")} />
+                <StatCard label="Users" value={usersStatQ.data?.total} loading={usersStatQ.isLoading} icon={<Users size={20} />} onClick={() => navigate("/users")} />
+              </div>
+            </section>
+          )}
+
+          {/* Activity chart widget */}
+          {dashboardWidgets.activityChart && (
+            <section>
+              <div className="flex items-center gap-2 mb-3">
+                <BarChart2 size={15} className="text-[var(--text-muted)]" />
+                <h3 className="text-sm font-semibold text-[var(--text-secondary)] uppercase tracking-wider">Publishing Activity</h3>
+                <span className="text-xs text-[var(--text-muted)] ml-auto">Last 6 months</span>
+              </div>
+              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-5">
+                {activityQ.isLoading ? (
+                  <div className="h-48 flex items-center justify-center">
+                    <span className="text-sm text-[var(--text-muted)] animate-pulse">Loading chart…</span>
+                  </div>
+                ) : (
+                  <ResponsiveContainer width="100%" height={200}>
+                    <AreaChart data={chartData} margin={{ top: 5, right: 10, left: -20, bottom: 0 }}>
+                      <defs>
+                        <linearGradient id="postGradient" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="5%" stopColor="var(--text-primary)" stopOpacity={0.15} />
+                          <stop offset="95%" stopColor="var(--text-primary)" stopOpacity={0} />
+                        </linearGradient>
+                      </defs>
+                      <CartesianGrid strokeDasharray="3 3" stroke="var(--border-subtle)" vertical={false} />
+                      <XAxis
+                        dataKey="month"
+                        tick={{ fill: "var(--text-muted)", fontSize: 12 }}
+                        axisLine={false}
+                        tickLine={false}
+                      />
+                      <YAxis
+                        allowDecimals={false}
+                        tick={{ fill: "var(--text-muted)", fontSize: 12 }}
+                        axisLine={false}
+                        tickLine={false}
+                      />
+                      <Tooltip
+                        contentStyle={{
+                          background: "var(--bg-elevated)",
+                          border: "1px solid var(--border-default)",
+                          borderRadius: "8px",
+                          color: "var(--text-primary)",
+                          fontSize: 13,
+                        }}
+                        cursor={{ stroke: "var(--border-default)", strokeWidth: 1 }}
+                        formatter={(v: unknown) => [String(v), "Posts published"]}
+                      />
+                      <Area
+                        type="monotone"
+                        dataKey="posts"
+                        stroke="var(--text-primary)"
+                        strokeWidth={2}
+                        fill="url(#postGradient)"
+                        dot={{ fill: "var(--text-primary)", r: 3 }}
+                        activeDot={{ r: 5 }}
+                      />
+                    </AreaChart>
+                  </ResponsiveContainer>
+                )}
+              </div>
+            </section>
+          )}
+
+          {/* Pending comments widget */}
+          {dashboardWidgets.pendingComments && (commentsQ.data?.length ?? 0) > 0 && (
+            <div
+              className="px-5 py-4 rounded-xl border flex items-center justify-between cursor-pointer transition-colors"
+              style={{
+                background: "var(--status-amber-bg)",
+                borderColor: "color-mix(in srgb, var(--status-amber) 30%, transparent)",
+              }}
+              onClick={() => navigate("/comments")}
+            >
+              <div className="flex items-center gap-3">
+                <MessageSquare size={18} className="text-[var(--status-amber)] shrink-0" />
+                <p className="text-sm text-[var(--status-amber)] font-medium">
+                  {commentsQ.data!.length} comment{commentsQ.data!.length !== 1 ? "s" : ""} pending moderation
+                </p>
+              </div>
+              <Button variant="ghost" size="sm" className="text-[var(--status-amber)] shrink-0">
+                Review →
+              </Button>
             </div>
           )}
-        </section>
+
+          {/* Recent posts widget */}
+          {dashboardWidgets.recentPosts && (
+            <section>
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-2">
+                  <FileText size={15} className="text-[var(--text-muted)]" />
+                  <h3 className="text-sm font-semibold text-[var(--text-secondary)] uppercase tracking-wider">Recent Posts</h3>
+                </div>
+                <Button variant="ghost" size="sm" onClick={() => navigate("/posts")}>
+                  View all →
+                </Button>
+              </div>
+
+              {postsQ.isLoading ? (
+                <SkeletonTable rows={4} cols={4} />
+              ) : postsQ.isError ? (
+                <ErrorState message="Failed to load posts" onRetry={() => postsQ.refetch()} />
+              ) : !postsQ.data?.length ? (
+                <EmptyState
+                  title="No posts yet"
+                  description="Create your first post to get started."
+                  action={<Button variant="primary" size="sm" onClick={() => navigate("/posts/new")}>Create post</Button>}
+                />
+              ) : (
+                <div className="border border-[var(--border-subtle)] rounded-xl overflow-hidden">
+                  <table className="w-full">
+                    <thead>
+                      <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-secondary)]">
+                        <th className="text-left px-5 py-3.5 text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">Title</th>
+                        <th className="text-left px-5 py-3.5 text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">Status</th>
+                        <th className="text-left px-5 py-3.5 text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">Date</th>
+                        <th className="text-right px-5 py-3.5 text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {postsQ.data.map((post) => (
+                        <tr
+                          key={post.id}
+                          className="border-b border-[var(--border-subtle)] last:border-0 hover:bg-[var(--bg-hover)] transition-colors group"
+                        >
+                          <td className="px-5 py-4">
+                            <span className="font-medium text-[var(--text-primary)] truncate block max-w-[320px]">
+                              {post.title.rendered || "(no title)"}
+                            </span>
+                          </td>
+                          <td className="px-5 py-4">
+                            <Badge variant={statusToBadgeVariant(post.status)}>{post.status}</Badge>
+                          </td>
+                          <td className="px-5 py-4 text-[var(--text-muted)] text-sm">
+                            {formatRelativeTime(post.date)}
+                          </td>
+                          <td className="px-5 py-4 text-right">
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="opacity-0 group-hover:opacity-100 transition-opacity"
+                              onClick={() => navigate(`/posts/${post.id}/edit`)}
+                            >
+                              Edit
+                            </Button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
+          )}
+        </div>
       </div>
     </AppShell>
   );

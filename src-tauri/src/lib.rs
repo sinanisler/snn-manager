@@ -2,6 +2,7 @@ mod commands;
 mod state;
 
 use state::AppState;
+use tauri::Manager;
 use commands::auth::{
     is_first_run, check_locked, setup_master_password, unlock_app, lock_app, get_failed_attempts,
 };
@@ -15,6 +16,16 @@ use commands::keychain::{store_credential, delete_credential, get_app_diagnostic
 pub fn run() {
     tauri::Builder::default()
         .manage(AppState::new())
+        .setup(|app| {
+            // Store the app data directory in AppState so get_credential can
+            // read/write encrypted credential files without needing AppHandle.
+            if let Ok(dir) = app.path().app_data_dir() {
+                if let Ok(mut d) = app.state::<AppState>().app_data_dir.lock() {
+                    *d = Some(dir);
+                }
+            }
+            Ok(())
+        })
         .plugin(tauri_plugin_store::Builder::new().build())
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_dialog::init())

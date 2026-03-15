@@ -93,6 +93,12 @@ function AppRoutes() {
   // Hide debug console on the app-password entry screen
   const showDebugConsole = location.pathname !== "/onboarding/app-password";
 
+  // Never show AgentPanel on auth / lock / onboarding screens
+  const isAuthRoute =
+    location.pathname === "/" ||
+    location.pathname === "/lock" ||
+    location.pathname.startsWith("/onboarding");
+
   return (
     <div className="flex h-screen overflow-hidden">
       <div className="flex-1 min-w-0 overflow-hidden">
@@ -139,7 +145,7 @@ function AppRoutes() {
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
       </div>
-    <AgentPanel />
+    {!isAuthRoute && <AgentPanel />}
     {showDebugConsole && <DebugConsole />}
     </div>
   );

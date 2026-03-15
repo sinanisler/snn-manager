@@ -78,9 +78,9 @@ function SiteRow({ site, isActive, onSelect }: { site: WPSite; isActive: boolean
       }),
   });
 
-  const goodCount = healthQ.data?.filter((t) => t.status === "good").length ?? 0;
-  const warnCount = healthQ.data?.filter((t) => t.status === "recommended").length ?? 0;
-  const critCount = healthQ.data?.filter((t) => t.status === "critical").length ?? 0;
+  const goodCount = (healthQ.data ?? []).filter((t) => t != null && t.status === "good").length;
+  const warnCount = (healthQ.data ?? []).filter((t) => t != null && t.status === "recommended").length;
+  const critCount = (healthQ.data ?? []).filter((t) => t != null && t.status === "critical").length;
 
   function handleManage(e: React.MouseEvent) {
     e.stopPropagation();

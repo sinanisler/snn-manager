@@ -37,18 +37,15 @@ SlotFillProvider           (@wordpress/components)
     Popover.Slot                 — mount-point for ALL floating UI
 ```
 
-### Why each layer exists
+### Why `BlockCanvas` does NOT work here (React 19 + Tauri)
 
-| Layer | Why it must be here |
-|-------|---------------------|
-| `SlotFillProvider` | Root of the entire Slot/Fill infrastructure. Without it, `Popover.Slot` has no parent provider and all floating toolbars silently fail. |
-| `BlockEditorProvider` | Owns the block array state; provides `BlockEditorStoreContext` to every child. |
-| `BlockEditorKeyboardShortcuts` | Registers Ctrl+C copy, Ctrl+V paste, Ctrl+Z undo, Tab indent, etc. Pure side-effect — renders `null`. |
-| `BlockTools` | Renders the contextual block toolbar that floats above the selected block. Must wrap the writing area. |
-| `WritingFlow` | Manages keyboard navigation at block boundaries (arrow keys, Enter to split, Backspace to merge). Must directly wrap `BlockList`. |
-| `BlockList` | The actual rendered block list. Leaf of the tree. |
-| `BlockInspector` | Block-specific settings (color, typography, spacing). Must be inside `BlockEditorProvider` context. |
-| `Popover.Slot` | Required mount point. Every `<Popover>` component anywhere in the tree teleports its content here. Covers: slash-inserter dropdown, link-picker, color pickers. Must be INSIDE `BlockEditorProvider` but OUTSIDE `BlockTools`/`WritingFlow`. |
+`BlockCanvas` renders blocks inside an **iframe** with its own `document`. React 19 added automatic hoisting of `<style>` and `<link>` tags (singleton hoisting). When block CSS is injected, React looks for `document.body` inside the iframe document — but the iframe hasn't fully initialized yet → crash:
+
+```
+Error: React expected a <body> element (document.body) to exist in the Document
+```
+
+**Fix:** Use `BlockTools > div > WritingFlow > BlockList` (no iframe). This is the headless pattern from the WordPress custom block editor guide and works correctly with React 19.
 
 ---
 
@@ -121,27 +118,26 @@ The requested module '/node_modules/clipboard/dist/clipboard.js' does not provid
 ```ts
 optimizeDeps: {
   include: [
-    "react-is", "recharts", "rungen",
-    "clipboard",   // ← CJS dep of @wordpress/compose; excluded via parent exclusion
-    "mousetrap",   // ← also CJS dep of @wordpress/compose
-  ],
-  exclude: [
+    "react-is",
+    "recharts",
+    "rungen",
     "@wordpress/block-editor",
     "@wordpress/blocks",
     "@wordpress/block-library",
     "@wordpress/components",
+    "@wordpress/compose",
     "@wordpress/data",
     "@wordpress/element",
     "@wordpress/i18n",
     "@wordpress/keyboard-shortcuts",
   ],
+  // No exclude — esbuild pre-bundles everything in one pass, resolving all
+  // CJS transitive deps (clipboard, mousetrap, use-sync-external-store, etc.)
+  // automatically. This permanently ends the whack-a-mole CJS export errors.
 }
 ```
 
-**Rule:** When a parent package is in `exclude`, any of its CJS-only transitive deps must be force-added to `include`.
-
-### Why all @wordpress/* are excluded
-They have deeply circular dependencies that cause Vite's esbuild optimizer to crash with `"Unexpected end of JSON input"` during the analysis phase. Excluding them causes Vite to serve them as-is from `node_modules`, which works for ESM packages but breaks CJS deps (hence the clipboard fix above).
+**Rule:** Put all `@wordpress/*` in `include`, never `exclude`. esbuild handles circular deps fine when packages are explicitly included. The old `exclude` approach meant Vite served them as raw files from `node_modules`, which broke CJS transitive deps one by one.
 
 ---
 
@@ -210,9 +206,8 @@ GutenbergEditor.tsx
 ├── @wordpress/blocks           (serialize, parse)
 ├── @wordpress/block-library    (registerCoreBlocks)
 └── @wordpress/components       (SlotFillProvider, Popover)
-    └── @wordpress/compose      (useCopyToClipboard)
-        └── clipboard           (CJS-only! Must be in optimizeDeps.include)
-        └── mousetrap           (CJS-only! Must be in optimizeDeps.include)
+    └── @wordpress/compose      → clipboard, mousetrap (CJS-only, bundled by esbuild
+                                  automatically because @wordpress/* are in optimizeDeps.include)
 ```
 
 ---

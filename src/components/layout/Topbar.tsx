@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
-import { Search, Bell } from "lucide-react";
+import { Search } from "lucide-react";
 import { useSiteStore } from "../../store/sites";
+import { useUiStore } from "../../store/ui";
 
 interface TopbarProps {
   title?: string;
@@ -10,6 +11,7 @@ interface TopbarProps {
 export function Topbar({ title, actions }: TopbarProps) {
   const navigate = useNavigate();
   const activeSite = useSiteStore((s) => s.sites.find((site) => site.id === s.activeSiteId));
+  const { agentPanelOpen, setAgentPanelOpen } = useUiStore();
 
   return (
     <header
@@ -39,11 +41,35 @@ export function Topbar({ title, actions }: TopbarProps) {
             Ctrl+K
           </kbd>
         </button>
+        {/* SNN Agent button */}
         <button
-          className="p-2 rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors relative"
-          aria-label="Notifications"
+          onClick={() => setAgentPanelOpen(!agentPanelOpen)}
+          className={`
+            relative p-2 rounded-md transition-all duration-200 font-bold text-lg leading-none select-none
+            ${agentPanelOpen
+              ? "bg-[var(--bg-active)] text-[var(--text-primary)]"
+              : "text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]"
+            }
+          `}
+          aria-label="SNN Agent"
+          title="SNN Agent"
+          style={{ width: 34, height: 34, display: "flex", alignItems: "center", justifyContent: "center" }}
         >
-          <Bell size={17} />
+          <span
+            style={{
+              background: agentPanelOpen
+                ? "linear-gradient(135deg, #60a5fa 0%, #ffffff 100%)"
+                : "linear-gradient(135deg, #60a5fa 0%, #ffffff 100%)",
+              WebkitBackgroundClip: "text",
+              WebkitTextFillColor: "transparent",
+              backgroundClip: "text",
+              fontSize: 18,
+              lineHeight: 1,
+              fontWeight: 700,
+            }}
+          >
+            ✦
+          </span>
         </button>
       </div>
     </header>

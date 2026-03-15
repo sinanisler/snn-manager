@@ -27,6 +27,14 @@ import {
   FolderOpen,
   Package,
   Layers,
+  Menu as MenuIcon,
+  Compass,
+  FileCode2,
+  PanelLeft,
+  Palette,
+  Puzzle,
+  LayoutGrid,
+  ShieldCheck,
 } from "lucide-react";
 import { useState } from "react";
 
@@ -118,14 +126,14 @@ export function Sidebar() {
     >
       {/* Logo */}
       <div className="px-5 py-4 border-b border-[var(--border-subtle)]">
-        <div className="flex items-center gap-3">
+        <Link to="/home" className="flex items-center gap-3 hover:opacity-80 transition-opacity">
           <div className="w-8 h-8 bg-[var(--accent)] rounded-md flex items-center justify-center shrink-0">
             <Globe size={16} className="text-[var(--text-inverse)]" />
           </div>
           <p className="text-sm font-semibold text-[var(--text-primary)] truncate leading-tight">
             SNN WP Manager
           </p>
-        </div>
+        </Link>
       </div>
 
       {/* Site switcher */}
@@ -263,6 +271,29 @@ export function Sidebar() {
             <div className="my-1.5 border-t border-[var(--border-subtle)]" />
 
             <NavItem to="/settings/site" icon={Settings} label="Settings" active={isUnder("/settings")} />
+
+            {/* Structure */}
+            <div className="mt-3 mb-1 px-3">
+              <span className="text-xs font-semibold uppercase tracking-widest text-[var(--text-muted)]">Structure</span>
+            </div>
+            <NavItem to="/menus" icon={MenuIcon} label="Menus" active={isUnder("/menus")} />
+            <NavItem to="/navigation" icon={Compass} label="Navigation" active={isUnder("/navigation")} />
+            <NavItem to="/templates" icon={FileCode2} label="Templates" active={isUnder("/templates")} />
+            <NavItem to="/widgets" icon={PanelLeft} label="Widgets" active={isUnder("/widgets")} />
+
+            {/* Appearance */}
+            <div className="mt-3 mb-1 px-3">
+              <span className="text-xs font-semibold uppercase tracking-widest text-[var(--text-muted)]">Appearance</span>
+            </div>
+            <NavItem to="/themes" icon={Palette} label="Themes" active={isUnder("/themes")} />
+            <NavItem to="/plugins" icon={Puzzle} label="Plugins" active={isUnder("/plugins")} />
+            <NavItem to="/patterns" icon={LayoutGrid} label="Patterns" active={isUnder("/patterns")} />
+
+            {/* System */}
+            <div className="mt-3 mb-1 px-3">
+              <span className="text-xs font-semibold uppercase tracking-widest text-[var(--text-muted)]">System</span>
+            </div>
+            <NavItem to="/site-health" icon={ShieldCheck} label="Site Health" active={isUnder("/site-health")} />
 
             {/* WooCommerce */}
             {caps?.hasWooCommerce && (

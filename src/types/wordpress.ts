@@ -405,3 +405,269 @@ export interface SiteCapabilities {
   customTaxonomies: WPTaxonomy[];
   namespaces: string[];
 }
+
+// ── Menu Types ───────────────────────────────────────────────────────────────
+
+export interface WPMenu {
+  id: number;
+  description: string;
+  name: string;
+  slug: string;
+  meta: Record<string, unknown>;
+  locations: string[];
+  count?: number;
+  items?: WPMenuItem[];
+}
+
+export interface WPMenuItem {
+  id: number;
+  title: { rendered: string; raw?: string };
+  status: string;
+  url: string;
+  attr_title: string;
+  description: string;
+  type: string;
+  type_label: string;
+  object: string;
+  object_id: number;
+  parent: number;
+  menu_order: number;
+  target: "" | "_blank";
+  classes: string[];
+  xfn: string[];
+  invalid: boolean;
+  menus: number;
+}
+
+export interface WPMenuLocation {
+  name: string;
+  description: string;
+  menu: number;
+}
+
+// ── Navigation (Block-based) ─────────────────────────────────────────────────
+
+export interface WPNavigation {
+  id: number;
+  date: string;
+  modified: string;
+  slug: string;
+  status: WPPostStatus;
+  type: string;
+  link?: string;
+  title: { rendered: string; raw?: string };
+  content: { rendered: string; raw?: string };
+  author: number;
+}
+
+// ── Template Types ───────────────────────────────────────────────────────────
+
+export interface WPTemplate {
+  id: string;
+  slug: string;
+  theme: string;
+  type: string;
+  source: "theme" | "custom" | "plugin";
+  origin: string;
+  content: { rendered: string; raw?: string; block_version?: number };
+  title: { rendered: string; raw?: string };
+  description: string;
+  status: WPPostStatus;
+  wp_id: number;
+  has_theme_file: boolean;
+  is_custom: boolean;
+  author: number;
+  modified: string;
+}
+
+export interface WPTemplatePart extends WPTemplate {
+  area: string;
+  area_label: string;
+}
+
+// ── Widget & Sidebar Types ───────────────────────────────────────────────────
+
+export interface WPSidebar {
+  id: string;
+  name: string;
+  description: string;
+  class: string;
+  before_widget: string;
+  after_widget: string;
+  before_title: string;
+  after_title: string;
+  status: "active" | "inactive";
+  widgets: string[];
+}
+
+export interface WPWidget {
+  id: string;
+  id_base: string;
+  sidebar: string;
+  rendered: string;
+  rendered_form: string;
+  instance: {
+    encoded: string;
+    hash: string;
+    raw?: Record<string, unknown>;
+  };
+  form_data: string;
+}
+
+export interface WPWidgetType {
+  id: string;
+  name: string;
+  description: string;
+  is_multi: boolean;
+}
+
+// ── Theme Types ──────────────────────────────────────────────────────────────
+
+export interface WPTheme {
+  stylesheet: string;
+  template: string;
+  name: { rendered: string; raw?: string };
+  description: { rendered: string; raw?: string };
+  author: { rendered: string; raw?: string };
+  author_uri: { rendered: string; raw?: string };
+  theme_uri: { rendered: string; raw?: string };
+  tags: { rendered: string[]; raw?: string[] };
+  version: string;
+  text_domain: string;
+  status: "active" | "inactive";
+  screenshot: string;
+  requires_wp?: string;
+  requires_php?: string;
+  is_block_theme?: boolean;
+}
+
+// ── Plugin Types ─────────────────────────────────────────────────────────────
+
+export interface WPPlugin {
+  plugin: string;
+  status: "active" | "inactive" | "dropin" | "mustuse";
+  name: string;
+  plugin_uri: string;
+  author: { rendered: string; raw?: string } | string;
+  author_uri: string;
+  description: { rendered: string; raw?: string };
+  version: string;
+  network_only: boolean;
+  requires_wp: string;
+  requires_php: string;
+  textdomain: string;
+}
+
+// ── Block Pattern Types ──────────────────────────────────────────────────────
+
+export interface WPBlockPattern {
+  name: string;
+  title: string;
+  content: string;
+  description?: string;
+  viewport_width?: number;
+  inserter?: boolean;
+  categories?: string[];
+  keywords?: string[];
+  block_types?: string[];
+  source?: string;
+}
+
+export interface WPBlockPatternCategory {
+  name: string;
+  label: string;
+  description?: string;
+}
+
+// ── Font Types ───────────────────────────────────────────────────────────────
+
+export interface WPFontFace {
+  id: number;
+  font_family_id: number;
+  font_style: string;
+  font_weight: string;
+  font_display: string;
+  src: string | string[];
+  font_stretch?: string;
+  font_variant?: string;
+  font_feature_settings?: string;
+  font_variation_settings?: string;
+}
+
+export interface WPFontFamily {
+  id: number;
+  theme_json_name: string;
+  name: string;
+  slug: string;
+  font_face: WPFontFace[];
+  font_family_settings: {
+    slug: string;
+    name: string;
+    fontFamily: string;
+    preview?: string;
+    fontFace?: WPFontFace[];
+  };
+}
+
+// ── Global Styles ────────────────────────────────────────────────────────────
+
+export interface WPGlobalStyles {
+  id: string;
+  title: { rendered: string; raw?: string };
+  settings: Record<string, unknown>;
+  styles: Record<string, unknown>;
+  _links?: Record<string, unknown>;
+}
+
+// ── Site Health ──────────────────────────────────────────────────────────────
+
+export interface SiteHealthTestResult {
+  label: string;
+  status: "good" | "recommended" | "critical" | "informational";
+  badge: {
+    label: string;
+    color: "blue" | "orange" | "red" | "green" | "purple" | "gray";
+  };
+  description: string;
+  actions: string;
+  test: string;
+}
+
+export interface SiteHealthDirectorySizes {
+  wordpress_size?: { size: number; size_on_disk: number; debug: string; percent: number };
+  themes_size?: { size: number; size_on_disk: number; debug: string; percent: number };
+  plugins_size?: { size: number; size_on_disk: number; debug: string; percent: number };
+  uploads_size?: { size: number; size_on_disk: number; debug: string; percent: number };
+  database_size?: { size: number; size_on_disk: number; debug: string; percent: number };
+  total_size?: { size: number; debug: string; percent: number };
+}
+
+// ── OpenRouter / Agent Types ─────────────────────────────────────────────────
+
+export interface OpenRouterModel {
+  id: string;
+  name: string;
+  description?: string;
+  context_length: number;
+  pricing: {
+    prompt: string;
+    completion: string;
+  };
+  top_provider?: {
+    max_completion_tokens?: number;
+  };
+}
+
+export interface AgentMessage {
+  id: string;
+  role: "user" | "assistant" | "system" | "tool";
+  content: string;
+  toolCall?: {
+    id: string;
+    name: string;
+    arguments: Record<string, unknown>;
+  };
+  toolResult?: unknown;
+  timestamp: number;
+  isLoading?: boolean;
+}

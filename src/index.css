@@ -14,8 +14,8 @@
   --border-strong: #444444;
 
   --text-primary: #f5f5f5;
-  --text-secondary: #a0a0a0;
-  --text-muted: #666666;
+  --text-secondary: #c0c0c0;
+  --text-muted: #909090;
   --text-inverse: #0a0a0a;
 
   --accent: #ffffff;
@@ -86,14 +86,14 @@ html, body, #root {
   background: var(--bg-primary);
   color: var(--text-primary);
   font-family: var(--font-sans);
-  font-size: 16px;
+  font-size: 15px;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
 
-/* Enforce minimum 16px on all interactive text elements */
+/* Enforce minimum 15px on all interactive text elements */
 input, textarea, select, button {
-  font-size: 16px;
+  font-size: 15px;
 }
 
 /* Small utility classes can stay smaller, but set a floor for body content */
@@ -202,4 +202,50 @@ input, textarea, select, button {
 @keyframes checkDraw {
   from { stroke-dashoffset: 100; }
   to { stroke-dashoffset: 0; }
+}
+
+/* ── Gutenberg block editor wrapper ─────────────────────────────────────── */
+.wp-gutenberg-wrapper {
+  min-height: 400px;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+}
+
+.wp-gutenberg-wrapper .block-editor-block-list__layout {
+  padding: 0 !important;
+  min-height: 360px;
+}
+
+.wp-gutenberg-wrapper .wp-block-editor-writing-area {
+  min-height: 360px;
+  padding: 4px 0;
+}
+
+/* Override WordPress default light theme in our dark environment */
+.wp-gutenberg-wrapper .block-editor-block-list__block,
+.wp-gutenberg-wrapper [contenteditable] {
+  color: var(--text-primary) !important;
+}
+
+.wp-gutenberg-wrapper .components-placeholder,
+.wp-gutenberg-wrapper .block-editor-inserter__toggle {
+  color: var(--text-muted) !important;
+}
+
+/* Block inserter / toolbar use our colors */
+.wp-gutenberg-wrapper .block-editor-block-contextual-toolbar {
+  background: var(--bg-elevated) !important;
+  border-color: var(--border-default) !important;
+}
+
+/* Slash inserter */
+.wp-gutenberg-wrapper .components-popover {
+  z-index: 9999;
+}
+
+/* Focus ring on blocks */
+.wp-gutenberg-wrapper .block-editor-block-list__block.is-selected::before {
+  border-color: var(--border-default) !important;
+  box-shadow: none !important;
 }

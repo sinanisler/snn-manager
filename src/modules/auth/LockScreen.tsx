@@ -32,7 +32,7 @@ export function LockScreen() {
     try {
       await auth.unlockApp(password);
       setLocked(false);
-      navigate("/dashboard");
+      navigate("/home");
     } catch {
       setError("Wrong password. Please try again.");
       setAttempts((prev) => prev + 1);

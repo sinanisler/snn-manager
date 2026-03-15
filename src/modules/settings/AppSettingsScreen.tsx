@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import { useUiStore } from "../../store/ui";
 import { useSessionStore } from "../../store/session";
 import { useSiteStore } from "../../store/sites";
@@ -5,15 +6,68 @@ import { AppShell } from "../../components/layout/AppShell";
 import { Button } from "../../components/ui/Button";
 import { useToast } from "../../components/ui/Toast";
 import { auth } from "../../api/client";
+import { fetchOpenRouterModels } from "../../api/openrouter";
+import type { OpenRouterModel } from "../../types/wordpress";
 import { useNavigate } from "react-router-dom";
-import { Moon, Sun, Monitor, Lock, Trash2 } from "lucide-react";
+import { Moon, Sun, Monitor, Lock, Trash2, Loader2, Key, Sparkles } from "lucide-react";
 
 export function AppSettingsScreen() {
-  const { theme, setTheme, autoLockTimeout, setAutoLockTimeout, setOnboardingComplete } = useUiStore();
+  const {
+    theme, setTheme,
+    autoLockTimeout, setAutoLockTimeout,
+    setOnboardingComplete,
+    openRouterApiKey, setOpenRouterApiKey,
+    openRouterModel, setOpenRouterModel,
+    agentMaxTokens, setAgentMaxTokens,
+  } = useUiStore();
   const { setLocked } = useSessionStore();
   const { clearSites } = useSiteStore();
   const { toast } = useToast();
   const navigate = useNavigate();
+
+  // OpenRouter state
+  const [apiKeyInput, setApiKeyInput] = useState(openRouterApiKey);
+  const [modelInput, setModelInput] = useState(openRouterModel);
+  const [maxTokensInput, setMaxTokensInput] = useState(agentMaxTokens);
+  const [modelList, setModelList] = useState<OpenRouterModel[]>([]);
+  const [fetchingModels, setFetchingModels] = useState(false);
+  const [apiKeySaved, setApiKeySaved] = useState(false);
+
+  // Load model list when key is available
+  useEffect(() => {
+    if (openRouterApiKey) {
+      loadModels(openRouterApiKey);
+    }
+  }, [openRouterApiKey]);
+
+  async function loadModels(key: string) {
+    if (!key) return;
+    setFetchingModels(true);
+    try {
+      const models = await fetchOpenRouterModels(key);
+      setModelList(models.sort((a, b) => a.name.localeCompare(b.name)));
+    } catch {
+      // silently fail — user can still type model name
+    } finally {
+      setFetchingModels(false);
+    }
+  }
+
+  function handleSaveApiKey() {
+    setOpenRouterApiKey(apiKeyInput.trim());
+    setApiKeySaved(true);
+    setTimeout(() => setApiKeySaved(false), 2000);
+    toast({ type: "success", title: "API key saved" });
+    if (apiKeyInput.trim()) {
+      loadModels(apiKeyInput.trim());
+    }
+  }
+
+  function handleSaveAgentSettings() {
+    setOpenRouterModel(modelInput.trim());
+    setAgentMaxTokens(maxTokensInput);
+    toast({ type: "success", title: "Agent settings saved" });
+  }
 
   async function handleLockNow() {
     await auth.lockApp();
@@ -97,6 +151,95 @@ export function AppSettingsScreen() {
                 Lock
               </Button>
             </div>
+          </div>
+        </section>
+
+        {/* AI Agent (OpenRouter) */}
+        <section>
+          <h2 className="text-base font-semibold text-[var(--text-primary)] mb-5 pb-2 border-b border-[var(--border-subtle)] flex items-center gap-2">
+            <Sparkles size={15} />
+            SNN Agent · OpenRouter
+          </h2>
+          <div className="space-y-6">
+            {/* API Key */}
+            <div>
+              <p className="text-base text-[var(--text-primary)] mb-1">API Key</p>
+              <p className="text-sm text-[var(--text-muted)] mb-3">
+                Get your key at{" "}
+                <span className="text-[var(--text-primary)] font-medium">openrouter.ai/keys</span>
+              </p>
+              <div className="flex gap-2">
+                <div className="relative flex-1">
+                  <input
+                    type="password"
+                    value={apiKeyInput}
+                    onChange={(e) => setApiKeyInput(e.target.value)}
+                    placeholder="sk-or-v1-..."
+                    className="w-full h-11 pl-9 pr-4 rounded-md text-sm font-mono bg-[var(--bg-tertiary)] border border-[var(--border-default)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--text-primary)]"
+                  />
+                  <Key size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
+                </div>
+                <Button
+                  variant={apiKeySaved ? "primary" : "outline"}
+                  size="sm"
+                  onClick={handleSaveApiKey}
+                >
+                  {apiKeySaved ? "Saved ✓" : "Save"}
+                </Button>
+              </div>
+            </div>
+
+            {/* Model */}
+            <div>
+              <p className="text-base text-[var(--text-primary)] mb-1">Model</p>
+              <p className="text-sm text-[var(--text-muted)] mb-3">
+                Type or select a model ID.{" "}
+                {fetchingModels && <span className="inline-flex items-center gap-1"><Loader2 size={11} className="animate-spin" />Loading...</span>}
+                {modelList.length > 0 && !fetchingModels && <span>{modelList.length} models available.</span>}
+              </p>
+              <div className="flex gap-2">
+                <div className="flex-1">
+                  <input
+                    list="openrouter-models"
+                    value={modelInput}
+                    onChange={(e) => setModelInput(e.target.value)}
+                    placeholder="anthropic/claude-3.5-sonnet"
+                    className="w-full h-11 px-3 rounded-md text-sm bg-[var(--bg-tertiary)] border border-[var(--border-default)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--text-primary)]"
+                  />
+                  {modelList.length > 0 && (
+                    <datalist id="openrouter-models">
+                      {modelList.map((m) => (
+                        <option key={m.id} value={m.id} label={m.name} />
+                      ))}
+                    </datalist>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Max Tokens */}
+            <div>
+              <p className="text-base text-[var(--text-primary)] mb-1">Max Tokens</p>
+              <p className="text-sm text-[var(--text-muted)] mb-3">
+                Maximum tokens per response. Higher = more detailed but slower.
+              </p>
+              <div className="flex gap-2 items-center">
+                <input
+                  type="number"
+                  min={1024}
+                  max={200000}
+                  step={1000}
+                  value={maxTokensInput}
+                  onChange={(e) => setMaxTokensInput(Number(e.target.value))}
+                  className="w-32 h-11 px-3 rounded-md text-sm bg-[var(--bg-tertiary)] border border-[var(--border-default)] text-[var(--text-primary)] focus:outline-none focus:border-[var(--text-primary)]"
+                />
+                <span className="text-xs text-[var(--text-muted)]">tokens</span>
+              </div>
+            </div>
+
+            <Button variant="primary" size="sm" onClick={handleSaveAgentSettings}>
+              Save Agent Settings
+            </Button>
           </div>
         </section>
 

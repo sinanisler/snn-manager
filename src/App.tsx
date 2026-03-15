@@ -26,6 +26,16 @@ import { OrdersScreen } from "./modules/woocommerce/OrdersScreen";
 import { CustomersScreen } from "./modules/woocommerce/CustomersScreen";
 import { CouponsScreen } from "./modules/woocommerce/CouponsScreen";
 import { ReportsScreen } from "./modules/woocommerce/ReportsScreen";
+import { HomeDashboard } from "./modules/home/HomeDashboard";
+import { MenusScreen } from "./modules/menus/MenusScreen";
+import { NavigationScreen } from "./modules/navigation/NavigationScreen";
+import { TemplatesScreen } from "./modules/templates/TemplatesScreen";
+import { WidgetsScreen } from "./modules/widgets/WidgetsScreen";
+import { ThemesScreen } from "./modules/themes/ThemesScreen";
+import { PluginsScreen } from "./modules/plugins/PluginsScreen";
+import { BlockPatternsScreen } from "./modules/patterns/BlockPatternsScreen";
+import { SiteHealthScreen } from "./modules/health/SiteHealthScreen";
+import { AgentPanel } from "./components/ui/AgentPanel";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -83,9 +93,11 @@ function AppRoutes() {
   const showDebugConsole = location.pathname !== "/onboarding/app-password";
 
   return (
-    <>
+    <div className="flex h-screen overflow-hidden">
+      <div className="flex-1 min-w-0 overflow-hidden">
       <Routes>
       <Route path="/" element={<SplashScreen />} />
+      <Route path="/home" element={<HomeDashboard />} />
       <Route path="/lock" element={<LockScreen />} />
       <Route path="/onboarding/welcome" element={<WelcomeScreen />} />
       <Route path="/onboarding/master-password" element={<MasterPasswordScreen />} />
@@ -115,10 +127,20 @@ function AppRoutes() {
       <Route path="/woocommerce/customers" element={<CustomersScreen />} />
       <Route path="/woocommerce/coupons" element={<CouponsScreen />} />
       <Route path="/woocommerce/reports" element={<ReportsScreen />} />
+      <Route path="/menus" element={<MenusScreen />} />
+      <Route path="/navigation" element={<NavigationScreen />} />
+      <Route path="/templates" element={<TemplatesScreen />} />
+      <Route path="/widgets" element={<WidgetsScreen />} />
+      <Route path="/themes" element={<ThemesScreen />} />
+      <Route path="/plugins" element={<PluginsScreen />} />
+      <Route path="/patterns" element={<BlockPatternsScreen />} />
+      <Route path="/site-health" element={<SiteHealthScreen />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+      </div>
+    <AgentPanel />
     {showDebugConsole && <DebugConsole />}
-    </>
+    </div>
   );
 }
 

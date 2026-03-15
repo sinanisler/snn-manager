@@ -9,6 +9,7 @@ import { Badge, statusToBadgeVariant } from "../../components/ui/Badge";
 import { useToast } from "../../components/ui/Toast";
 import { Skeleton } from "../../components/ui/Skeleton";
 import { formatRelativeTime, stripHtml, truncate } from "../../lib/utils";
+import { GutenbergEditor } from "../../components/ui/GutenbergEditor";
 import type { WPPost, WPCategory, WPTag, WPPostStatus } from "../../types/wordpress";
 import MarkdownIt from "markdown-it";
 import {
@@ -81,6 +82,7 @@ export function PostEditor({ postType = "post", restBase, cptLabel }: PostEditor
   const [showMeta, setShowMeta] = useState(true);
   const [tagInput, setTagInput] = useState("");
   const [previewMode, setPreviewMode] = useState(false);
+  const [blockEditorMode, setBlockEditorMode] = useState(true); // true = Gutenberg blocks, false = HTML textarea
   const contentRef = useRef<HTMLTextAreaElement>(null);
   const autoSaveRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastSavedRef = useRef<Date | null>(null);
@@ -122,7 +124,11 @@ export function PostEditor({ postType = "post", restBase, cptLabel }: PostEditor
     });
   }
 
-  const previewHtml = useMemo(() => md.render(draft.content || ""), [draft.content]);
+  const previewHtml = useMemo(
+    () => blockEditorMode ? (draft.content || "") : md.render(draft.content || ""),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [draft.content, blockEditorMode]
+  );
 
   // Load existing post
   const postQ = useQuery({
@@ -339,7 +345,8 @@ export function PostEditor({ postType = "post", restBase, cptLabel }: PostEditor
               {/* Divider */}
               <hr className="border-[var(--border-subtle)]" />
 
-              {/* Formatting toolbar */}
+              {/* Formatting toolbar — only in HTML mode */}
+              {!blockEditorMode && (
               <div className="flex items-center gap-0.5 px-1 py-1.5 bg-[var(--bg-secondary)] border border-[var(--border-subtle)] rounded-lg flex-wrap">
                 <button title="Bold (Ctrl+B)" onClick={() => applyFormat("**", "**", "bold text")} className="p-1.5 rounded hover:bg-[var(--bg-hover)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"><Bold size={14} /></button>
                 <button title="Italic" onClick={() => applyFormat("_", "_", "italic text")} className="p-1.5 rounded hover:bg-[var(--bg-hover)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"><Italic size={14} /></button>
@@ -355,6 +362,31 @@ export function PostEditor({ postType = "post", restBase, cptLabel }: PostEditor
                 <button title="Bullet list" onClick={() => insertLinePrefix("- ")} className="p-1.5 rounded hover:bg-[var(--bg-hover)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"><List size={14} /></button>
                 <button title="Numbered list" onClick={() => insertLinePrefix("1. ")} className="p-1.5 rounded hover:bg-[var(--bg-hover)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"><ListOrdered size={14} /></button>
                 <button title="Link" onClick={() => applyFormat("[", "](url)", "link text")} className="p-1.5 rounded hover:bg-[var(--bg-hover)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"><Link size={14} /></button>
+              </div>
+              )}
+
+              {/* Editor mode + preview toolbar */}
+              <div className="flex items-center gap-1.5 px-1">
+                <button
+                  onClick={() => setBlockEditorMode(true)}
+                  className={`flex items-center gap-1 px-2.5 py-1.5 rounded text-xs transition-colors ${
+                    blockEditorMode
+                      ? "bg-[var(--bg-tertiary)] text-[var(--text-primary)] border border-[var(--border-default)]"
+                      : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                  }`}
+                >
+                  ⬢ Blocks
+                </button>
+                <button
+                  onClick={() => setBlockEditorMode(false)}
+                  className={`flex items-center gap-1 px-2.5 py-1.5 rounded text-xs transition-colors ${
+                    !blockEditorMode
+                      ? "bg-[var(--bg-tertiary)] text-[var(--text-primary)] border border-[var(--border-default)]"
+                      : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                  }`}
+                >
+                  {"<>"} HTML
+                </button>
                 <span className="flex-1" />
                 <button
                   title={previewMode ? "Edit" : "Preview"}
@@ -375,6 +407,11 @@ export function PostEditor({ postType = "post", restBase, cptLabel }: PostEditor
                 <div
                   className="prose-preview min-h-[400px] px-1 py-2 text-[var(--text-primary)] text-base leading-relaxed"
                   dangerouslySetInnerHTML={{ __html: previewHtml }}
+                />
+              ) : blockEditorMode ? (
+                <GutenbergEditor
+                  value={draft.content}
+                  onChange={(html) => patch("content", html)}
                 />
               ) : (
                 <textarea

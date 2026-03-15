@@ -77,7 +77,7 @@ export function SiteUrlScreen() {
           </button>
           {hasSites && (
             <button
-              onClick={() => navigate("/dashboard")}
+              onClick={() => navigate("/home")}
               className="text-sm text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
             >
               Cancel
@@ -420,7 +420,7 @@ export function ConnectionVerifyScreen() {
           className="w-full"
           onClick={() => {
             setOnboardingComplete(true);
-            navigate("/dashboard");
+            navigate("/home");
           }}
         >
           Enter dashboard →

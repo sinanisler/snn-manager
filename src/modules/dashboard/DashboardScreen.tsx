@@ -9,10 +9,12 @@ import { Badge, statusToBadgeVariant } from "../../components/ui/Badge";
 import { SkeletonTable } from "../../components/ui/Skeleton";
 import { formatRelativeTime } from "../../lib/utils";
 import type { WPPost, WPComment, WPMedia, WPUser } from "../../types/wordpress";
+import type { SiteHealthTestResult } from "../../types/wordpress";
 import { useNavigate } from "react-router-dom";
 import {
   Plus, FileText, Image, RefreshCw, Users, MessageSquare,
-  LayoutDashboard, BarChart2, Eye, EyeOff,
+  LayoutDashboard, BarChart2, Eye, EyeOff, CheckCircle2,
+  AlertTriangle, XCircle, Info, Shield, Loader2,
 } from "lucide-react";
 import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip,
@@ -97,7 +99,14 @@ function StatCard({
 export function DashboardScreen() {
   const navigate = useNavigate();
   const site = useSiteStore((s) => s.sites.find((x) => x.id === s.activeSiteId));
+  const capsMap = useSiteStore((s) => s.capabilities);
   const { dashboardWidgets, setDashboardWidget } = useUiStore();
+
+  const caps = site ? capsMap[site.id] : undefined;
+  const publicCpts = useMemo(
+    () => (caps?.customPostTypes ?? []).filter((cpt) => cpt.rest_base),
+    [caps]
+  );
 
   // ── Stats (cheap: per_page=1 just for X-WP-Total) ──
   const postsStatQ = useQuery({
@@ -126,22 +135,22 @@ export function DashboardScreen() {
     queryFn: () => wpRequestPaginated<WPUser>({ site: site!, method: "GET", endpoint: "wp-json/wp/v2/users", queryParams: [["per_page", "1"]] }),
   });
 
-  // ── Activity chart (last 6 months of posts) ──
+  // ── Activity chart (last 6 months: posts + pages + CPTs) ──
   const activityQ = useQuery({
-    queryKey: ["activity", site?.id],
+    queryKey: ["activity", site?.id, publicCpts.map((c) => c.rest_base).join(",")],
     enabled: !!site && dashboardWidgets.activityChart,
-    queryFn: () =>
-      wpRequest<WPPost[]>({
-        site: site!,
-        method: "GET",
-        endpoint: "wp-json/wp/v2/posts",
-        queryParams: [
-          ["per_page", "100"],
-          ["status", "publish"],
-          ["after", sixMonthsAgo()],
-          ["_fields", "id,date"],
-        ],
-      }),
+    queryFn: async () => {
+      const after = sixMonthsAgo();
+      const params: [string, string][] = [["per_page", "100"], ["status", "publish"], ["after", after], ["_fields", "id,date,type"]];
+      const results = await Promise.allSettled([
+        wpRequest<WPPost[]>({ site: site!, method: "GET", endpoint: "wp-json/wp/v2/posts", queryParams: params }),
+        wpRequest<WPPost[]>({ site: site!, method: "GET", endpoint: "wp-json/wp/v2/pages", queryParams: [["per_page", "100"], ["after", after], ["_fields", "id,date,type"]] }),
+        ...publicCpts.map((cpt) =>
+          wpRequest<WPPost[]>({ site: site!, method: "GET", endpoint: `wp-json/wp/v2/${cpt.rest_base}`, queryParams: params })
+        ),
+      ]);
+      return results.flatMap((r) => (r.status === "fulfilled" ? r.value : []));
+    },
   });
 
   const chartData = useMemo(() => {
@@ -152,20 +161,45 @@ export function DashboardScreen() {
       const k = getMonthKey(p.date);
       if (k in counts) counts[k]++;
     });
-    return monthKeys.map((k) => ({ month: formatMonthLabel(k), posts: counts[k] }));
+    return monthKeys.map((k) => ({ month: formatMonthLabel(k), items: counts[k] }));
   }, [activityQ.data]);
 
-  // ── Recent posts ──
-  const postsQ = useQuery({
-    queryKey: ["posts", site?.id, "recent"],
+  // ── Recent content (posts + pages + CPTs) ──
+  const recentQ = useQuery({
+    queryKey: ["recent-content", site?.id, publicCpts.map((c) => c.rest_base).join(",")],
     enabled: !!site && dashboardWidgets.recentPosts,
-    queryFn: () =>
-      wpRequest<WPPost[]>({
-        site: site!,
-        method: "GET",
-        endpoint: "wp-json/wp/v2/posts",
-        queryParams: [["per_page", "8"], ["status", "publish,draft,pending,private"]],
-      }),
+    queryFn: async () => {
+      const params: [string, string][] = [["per_page", "8"], ["status", "publish,draft,pending,private"]];
+      const results = await Promise.allSettled([
+        wpRequest<WPPost[]>({ site: site!, method: "GET", endpoint: "wp-json/wp/v2/posts", queryParams: params }),
+        wpRequest<WPPost[]>({ site: site!, method: "GET", endpoint: "wp-json/wp/v2/pages", queryParams: [["per_page", "8"]] }),
+        ...publicCpts.map((cpt) =>
+          wpRequest<WPPost[]>({ site: site!, method: "GET", endpoint: `wp-json/wp/v2/${cpt.rest_base}`, queryParams: params })
+        ),
+      ]);
+      const allItems = results.flatMap((r) => (r.status === "fulfilled" ? r.value : []));
+      return allItems.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()).slice(0, 10);
+    },
+  });
+
+  // ── Site health ──
+  const siteHealthQ = useQuery({
+    queryKey: ["site-health", site?.id],
+    enabled: !!site && dashboardWidgets.siteHealth,
+    queryFn: async () => {
+      const endpoints = [
+        "wp-json/wp-site-health/v1/tests/background-updates",
+        "wp-json/wp-site-health/v1/tests/loopback-requests",
+        "wp-json/wp-site-health/v1/tests/https-status",
+        "wp-json/wp-site-health/v1/tests/dotorg-communication",
+        "wp-json/wp-site-health/v1/tests/authorization-header",
+        "wp-json/wp-site-health/v1/tests/page-cache",
+      ];
+      const results = await Promise.allSettled(
+        endpoints.map((ep) => wpRequest<SiteHealthTestResult>({ site: site!, method: "GET", endpoint: ep }))
+      );
+      return results.flatMap((r) => (r.status === "fulfilled" && r.value ? [r.value] : []));
+    },
   });
 
   // ── Pending comments ──
@@ -180,6 +214,17 @@ export function DashboardScreen() {
         queryParams: [["per_page", "5"], ["status", "hold"]],
       }),
   });
+
+  function getEditPath(post: WPPost): string {
+    if (post.type === "page") return `/pages/${post.id}/edit`;
+    return `/posts/${post.id}/edit`;
+  }
+
+  function getTypeBadge(post: WPPost) {
+    const type = post.type ?? "post";
+    const label = type.charAt(0).toUpperCase() + type.slice(1);
+    return <Badge variant="default">{label}</Badge>;
+  }
 
   if (!site) {
     return (
@@ -196,6 +241,10 @@ export function DashboardScreen() {
     );
   }
 
+  const goodCount = siteHealthQ.data?.filter((t) => t.status === "good").length ?? 0;
+  const warnCount = siteHealthQ.data?.filter((t) => t.status === "recommended").length ?? 0;
+  const critCount = siteHealthQ.data?.filter((t) => t.status === "critical").length ?? 0;
+
   return (
     <AppShell
       title="Dashboard"
@@ -205,8 +254,9 @@ export function DashboardScreen() {
           <div className="flex items-center gap-1.5 mr-2">
             <WidgetToggle label="Stats" on={dashboardWidgets.stats} onToggle={() => setDashboardWidget("stats", !dashboardWidgets.stats)} />
             <WidgetToggle label="Chart" on={dashboardWidgets.activityChart} onToggle={() => setDashboardWidget("activityChart", !dashboardWidgets.activityChart)} />
-            <WidgetToggle label="Posts" on={dashboardWidgets.recentPosts} onToggle={() => setDashboardWidget("recentPosts", !dashboardWidgets.recentPosts)} />
+            <WidgetToggle label="Content" on={dashboardWidgets.recentPosts} onToggle={() => setDashboardWidget("recentPosts", !dashboardWidgets.recentPosts)} />
             <WidgetToggle label="Comments" on={dashboardWidgets.pendingComments} onToggle={() => setDashboardWidget("pendingComments", !dashboardWidgets.pendingComments)} />
+            <WidgetToggle label="Health" on={dashboardWidgets.siteHealth} onToggle={() => setDashboardWidget("siteHealth", !dashboardWidgets.siteHealth)} />
           </div>
           <Button variant="primary" size="sm" icon={<Plus size={14} />} onClick={() => navigate("/posts/new")}>
             New post
@@ -252,7 +302,7 @@ export function DashboardScreen() {
               <div className="flex items-center gap-2 mb-3">
                 <BarChart2 size={15} className="text-[var(--text-muted)]" />
                 <h3 className="text-sm font-semibold text-[var(--text-secondary)] uppercase tracking-wider">Publishing Activity</h3>
-                <span className="text-xs text-[var(--text-muted)] ml-auto">Last 6 months</span>
+                <span className="text-xs text-[var(--text-muted)] ml-auto">Last 6 months · All content types</span>
               </div>
               <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-5">
                 {activityQ.isLoading ? (
@@ -290,11 +340,11 @@ export function DashboardScreen() {
                           fontSize: 13,
                         }}
                         cursor={{ stroke: "var(--border-default)", strokeWidth: 1 }}
-                        formatter={(v: unknown) => [String(v), "Posts published"]}
+                        formatter={(v: unknown) => [String(v), "Items published"]}
                       />
                       <Area
                         type="monotone"
-                        dataKey="posts"
+                        dataKey="items"
                         stroke="var(--text-primary)"
                         strokeWidth={2}
                         fill="url(#postGradient)"
@@ -330,27 +380,24 @@ export function DashboardScreen() {
             </div>
           )}
 
-          {/* Recent posts widget */}
+          {/* Recent content widget */}
           {dashboardWidgets.recentPosts && (
             <section>
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
                   <FileText size={15} className="text-[var(--text-muted)]" />
-                  <h3 className="text-sm font-semibold text-[var(--text-secondary)] uppercase tracking-wider">Recent Posts</h3>
+                  <h3 className="text-sm font-semibold text-[var(--text-secondary)] uppercase tracking-wider">Recent Content</h3>
                 </div>
-                <Button variant="ghost" size="sm" onClick={() => navigate("/posts")}>
-                  View all →
-                </Button>
+                <Button variant="ghost" size="sm" onClick={() => navigate("/posts")}>View all →</Button>
               </div>
-
-              {postsQ.isLoading ? (
-                <SkeletonTable rows={4} cols={4} />
-              ) : postsQ.isError ? (
-                <ErrorState message="Failed to load posts" onRetry={() => postsQ.refetch()} />
-              ) : !postsQ.data?.length ? (
+              {recentQ.isLoading ? (
+                <SkeletonTable rows={4} cols={5} />
+              ) : recentQ.isError ? (
+                <ErrorState message="Failed to load content" onRetry={() => recentQ.refetch()} />
+              ) : !recentQ.data?.length ? (
                 <EmptyState
-                  title="No posts yet"
-                  description="Create your first post to get started."
+                  title="No content yet"
+                  description="Create your first post or page to get started."
                   action={<Button variant="primary" size="sm" onClick={() => navigate("/posts/new")}>Create post</Button>}
                 />
               ) : (
@@ -359,34 +406,34 @@ export function DashboardScreen() {
                     <thead>
                       <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-secondary)]">
                         <th className="text-left px-5 py-3.5 text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">Title</th>
+                        <th className="text-left px-5 py-3.5 text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">Type</th>
                         <th className="text-left px-5 py-3.5 text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">Status</th>
                         <th className="text-left px-5 py-3.5 text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">Date</th>
                         <th className="text-right px-5 py-3.5 text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">Actions</th>
                       </tr>
                     </thead>
                     <tbody>
-                      {postsQ.data.map((post) => (
+                      {recentQ.data.map((post) => (
                         <tr
-                          key={post.id}
+                          key={`${post.type}-${post.id}`}
                           className="border-b border-[var(--border-subtle)] last:border-0 hover:bg-[var(--bg-hover)] transition-colors group"
                         >
                           <td className="px-5 py-4">
-                            <span className="font-medium text-[var(--text-primary)] truncate block max-w-[320px]">
+                            <span className="font-medium text-[var(--text-primary)] truncate block max-w-[280px]">
                               {post.title.rendered || "(no title)"}
                             </span>
                           </td>
+                          <td className="px-5 py-4">{getTypeBadge(post)}</td>
                           <td className="px-5 py-4">
                             <Badge variant={statusToBadgeVariant(post.status)}>{post.status}</Badge>
                           </td>
-                          <td className="px-5 py-4 text-[var(--text-muted)] text-sm">
-                            {formatRelativeTime(post.date)}
-                          </td>
+                          <td className="px-5 py-4 text-[var(--text-muted)] text-sm">{formatRelativeTime(post.date)}</td>
                           <td className="px-5 py-4 text-right">
                             <Button
                               variant="ghost"
                               size="sm"
                               className="opacity-0 group-hover:opacity-100 transition-opacity"
-                              onClick={() => navigate(`/posts/${post.id}/edit`)}
+                              onClick={() => navigate(getEditPath(post))}
                             >
                               Edit
                             </Button>
@@ -396,6 +443,70 @@ export function DashboardScreen() {
                     </tbody>
                   </table>
                 </div>
+              )}
+            </section>
+          )}
+
+          {/* Site health widget */}
+          {dashboardWidgets.siteHealth && (
+            <section>
+              <div className="flex items-center gap-2 mb-3">
+                <Shield size={15} className="text-[var(--text-muted)]" />
+                <h3 className="text-sm font-semibold text-[var(--text-secondary)] uppercase tracking-wider">Site Health</h3>
+                {siteHealthQ.isLoading && <Loader2 size={13} className="animate-spin text-[var(--text-muted)] ml-1" />}
+                <Button variant="ghost" size="sm" className="ml-auto" onClick={() => siteHealthQ.refetch()}>
+                  <RefreshCw size={13} />
+                </Button>
+              </div>
+              {siteHealthQ.isLoading ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {[...Array(6)].map((_, i) => <div key={i} className="h-16 rounded-xl bg-[var(--bg-secondary)] animate-pulse" />)}
+                </div>
+              ) : siteHealthQ.isError ? (
+                <ErrorState message="Site health API not available" onRetry={() => siteHealthQ.refetch()} />
+              ) : !siteHealthQ.data?.length ? (
+                <p className="text-sm text-[var(--text-muted)]">No health data available.</p>
+              ) : (
+                <>
+                  <div className="flex gap-3 mb-4">
+                    <span className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-secondary)]">
+                      <CheckCircle2 size={13} className="text-[var(--status-green)]" />
+                      <span className="text-[var(--status-green)] font-medium">{goodCount} Good</span>
+                    </span>
+                    {warnCount > 0 && (
+                      <span className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-secondary)]">
+                        <AlertTriangle size={13} className="text-[var(--status-amber)]" />
+                        <span className="text-[var(--status-amber)] font-medium">{warnCount} Recommended</span>
+                      </span>
+                    )}
+                    {critCount > 0 && (
+                      <span className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-secondary)]">
+                        <XCircle size={13} className="text-[var(--status-red)]" />
+                        <span className="text-[var(--status-red)] font-medium">{critCount} Critical</span>
+                      </span>
+                    )}
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {siteHealthQ.data.map((test, i) => {
+                      const icon =
+                        test.status === "good" ? <CheckCircle2 size={15} className="text-[var(--status-green)] shrink-0" />
+                        : test.status === "critical" ? <XCircle size={15} className="text-[var(--status-red)] shrink-0" />
+                        : test.status === "recommended" ? <AlertTriangle size={15} className="text-[var(--status-amber)] shrink-0" />
+                        : <Info size={15} className="text-[var(--status-blue)] shrink-0" />;
+                      return (
+                        <div key={i} className="flex items-start gap-3 px-4 py-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)]">
+                          {icon}
+                          <div className="min-w-0">
+                            <p className="text-sm font-medium text-[var(--text-primary)] leading-snug">{test.label ?? test.test}</p>
+                            {test.description && (
+                              <p className="text-xs text-[var(--text-muted)] mt-0.5 line-clamp-2" dangerouslySetInnerHTML={{ __html: test.description }} />
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </>
               )}
             </section>
           )}

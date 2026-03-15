@@ -149,7 +149,7 @@ export function DashboardScreen() {
           wpRequest<WPPost[]>({ site: site!, method: "GET", endpoint: `wp-json/wp/v2/${cpt.rest_base}`, queryParams: params })
         ),
       ]);
-      return results.flatMap((r) => (r.status === "fulfilled" ? r.value : []));
+      return results.flatMap((r) => (r.status === "fulfilled" && Array.isArray(r.value) ? r.value : [])).filter(Boolean);
     },
   });
 
@@ -158,6 +158,7 @@ export function DashboardScreen() {
     const counts: Record<string, number> = {};
     monthKeys.forEach((k) => (counts[k] = 0));
     (activityQ.data ?? []).forEach((p) => {
+      if (!p?.date) return;
       const k = getMonthKey(p.date);
       if (k in counts) counts[k]++;
     });
@@ -177,8 +178,11 @@ export function DashboardScreen() {
           wpRequest<WPPost[]>({ site: site!, method: "GET", endpoint: `wp-json/wp/v2/${cpt.rest_base}`, queryParams: params })
         ),
       ]);
-      const allItems = results.flatMap((r) => (r.status === "fulfilled" ? r.value : []));
-      return allItems.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()).slice(0, 10);
+      const allItems = results.flatMap((r) => (r.status === "fulfilled" && Array.isArray(r.value) ? r.value : [])).filter(Boolean);
+      return allItems
+        .filter((p) => !!p?.date)
+        .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+        .slice(0, 10);
     },
   });
 

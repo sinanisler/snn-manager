@@ -358,7 +358,7 @@ function NavItem({
     <Link
       to={to}
       className={cn(
-        "flex items-center gap-2.5 px-3 py-2.5 rounded-md text-sm transition-all",
+        "flex items-center gap-2.5 px-3 py-[2px] rounded-md text-sm transition-all",
         active
           ? "bg-[var(--bg-active)] text-[var(--text-primary)] font-medium"
           : "text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
@@ -390,7 +390,7 @@ function SectionGroup({
       <button
         onClick={onToggle}
         className={cn(
-          "w-full flex items-center gap-2.5 px-3 py-2.5 rounded-md text-sm transition-all text-left",
+          "w-full flex items-center gap-2.5 px-3 py-[2px] rounded-md text-sm transition-all text-left",
           active
             ? "text-[var(--text-primary)] font-medium"
             : "text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"

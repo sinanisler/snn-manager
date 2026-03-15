@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "../../components/ui/Button";
-import { Eye, EyeOff, Lock, Globe, Shield, CheckCircle } from "lucide-react";
+import { Eye, EyeOff, Lock, Globe, Shield, CheckCircle, ArrowLeft } from "lucide-react";
 import { auth } from "../../api/client";
 import { useSessionStore } from "../../store/session";
 import { useToast } from "../../components/ui/Toast";
@@ -167,6 +167,16 @@ export function MasterPasswordScreen() {
   return (
     <div className="flex items-center justify-center h-screen bg-[var(--bg-primary)]">
       <div className="w-full max-w-sm px-8 py-10 flex flex-col gap-6">
+        {/* Back row */}
+        <div>
+          <button
+            onClick={() => navigate("/onboarding/welcome")}
+            className="flex items-center gap-1.5 text-sm text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
+          >
+            <ArrowLeft size={15} /> Back
+          </button>
+        </div>
+
         <div className="text-center flex flex-col items-center gap-3">
           <div className="w-14 h-14 bg-[var(--bg-elevated)] border border-[var(--border-default)] rounded-2xl flex items-center justify-center">
             <Lock size={24} className="text-[var(--text-primary)]" />

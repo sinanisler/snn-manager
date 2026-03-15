@@ -15,12 +15,15 @@ import {
   Eye,
   EyeOff,
   ExternalLink,
+  ArrowLeft,
 } from "lucide-react";
 import { v4 as uuidv4 } from "uuid";
 
 // ── Site URL Screen ────────────────────────────────────────────────────────────
 export function SiteUrlScreen() {
   const navigate = useNavigate();
+  const { sites } = useSiteStore();
+  const hasSites = sites.length > 0;
   const [url, setUrl] = useState("");
   const [nickname, setNickname] = useState("");
   const [username, setUsername] = useState("");
@@ -64,6 +67,24 @@ export function SiteUrlScreen() {
   return (
     <div className="flex items-center justify-center h-screen bg-[var(--bg-primary)]">
       <div className="w-full max-w-md px-8 py-10 flex flex-col gap-6">
+        {/* Back / Cancel row */}
+        <div className="flex items-center justify-between">
+          <button
+            onClick={() => navigate(-1)}
+            className="flex items-center gap-1.5 text-sm text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
+          >
+            <ArrowLeft size={15} /> Back
+          </button>
+          {hasSites && (
+            <button
+              onClick={() => navigate("/dashboard")}
+              className="text-sm text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
+            >
+              Cancel
+            </button>
+          )}
+        </div>
+
         <div className="text-center">
           <div className="w-12 h-12 bg-[var(--bg-elevated)] border border-[var(--border-default)] rounded-xl flex items-center justify-center mx-auto mb-3">
             <Globe size={20} className="text-[var(--text-primary)]" />
@@ -252,6 +273,16 @@ export function AppPasswordScreen() {
   return (
     <div className="flex items-center justify-center h-screen bg-[var(--bg-primary)]">
       <div className="w-full max-w-lg px-8 py-10 flex flex-col gap-6">
+        {/* Back row */}
+        <div className="flex items-center justify-between">
+          <button
+            onClick={() => navigate("/onboarding/url")}
+            className="flex items-center gap-1.5 text-sm text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
+          >
+            <ArrowLeft size={15} /> Back — fix URL or username
+          </button>
+        </div>
+
         <div className="text-center">
           <h1 className="text-xl font-semibold text-[var(--text-primary)]">
             Generate an Application Password
@@ -318,16 +349,24 @@ export function AppPasswordScreen() {
           )}
         </div>
 
-        <Button
-          variant="primary"
-          size="lg"
-          onClick={handleVerify}
-          loading={verifying}
-          disabled={!appPassword || appPassword.replace(/\s/g, "").length < 20}
-          className="w-full"
-        >
-          {verifying ? "Connecting..." : "Connect site →"}
-        </Button>
+        <div className="flex flex-col gap-2">
+          <Button
+            variant="primary"
+            size="lg"
+            onClick={handleVerify}
+            loading={verifying}
+            disabled={!appPassword || appPassword.replace(/\s/g, "").length < 20}
+            className="w-full"
+          >
+            {verifying ? "Connecting..." : "Connect site →"}
+          </Button>
+          <button
+            onClick={() => navigate("/onboarding/url")}
+            className="text-sm text-center text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors py-1"
+          >
+            ← Wrong username or URL? Go back and fix it
+          </button>
+        </div>
       </div>
     </div>
   );

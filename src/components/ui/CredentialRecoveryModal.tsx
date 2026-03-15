@@ -1,6 +1,6 @@
 import { useState, useCallback } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { KeyRound, Eye, EyeOff, AlertTriangle, CheckCircle } from "lucide-react";
+import { KeyRound, Eye, EyeOff, AlertTriangle, CheckCircle, X, Trash2 } from "lucide-react";
 import { useSessionStore } from "../../store/session";
 import { useSiteStore } from "../../store/sites";
 import { verifyCredentialsDirect, keychain } from "../../api/client";
@@ -14,7 +14,7 @@ import { Button } from "./Button";
  */
 export function CredentialRecoveryModal() {
   const { reAuthSiteId, setReAuthNeeded } = useSessionStore();
-  const { sites } = useSiteStore();
+  const { sites, removeSite } = useSiteStore();
   const queryClient = useQueryClient();
 
   const [appPassword, setAppPassword] = useState("");
@@ -22,6 +22,7 @@ export function CredentialRecoveryModal() {
   const [verifying, setVerifying] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
   const site = sites.find((s) => s.id === reAuthSiteId);
 
@@ -62,6 +63,19 @@ export function CredentialRecoveryModal() {
     }, 1200);
   }, [appPassword, site, setReAuthNeeded, queryClient]);
 
+  const handleDismiss = useCallback(() => {
+    setReAuthNeeded(null);
+    setAppPassword("");
+    setError("");
+  }, [setReAuthNeeded]);
+
+  const handleRemoveSite = useCallback(async () => {
+    if (!reAuthSiteId) return;
+    try { await keychain.delete(reAuthSiteId); } catch { /* ignore if already gone */ }
+    removeSite(reAuthSiteId);
+    setReAuthNeeded(null);
+  }, [reAuthSiteId, removeSite, setReAuthNeeded]);
+
   if (!reAuthSiteId || !site) return null;
 
   return (
@@ -79,7 +93,7 @@ export function CredentialRecoveryModal() {
             <div className="w-11 h-11 rounded-lg bg-[var(--status-amber-bg)] border border-[color-mix(in_srgb,var(--status-amber)_25%,transparent)] flex items-center justify-center shrink-0">
               <KeyRound size={20} className="text-[var(--status-amber)]" />
             </div>
-            <div>
+            <div className="flex-1">
               <h2 className="text-base font-semibold text-[var(--text-primary)] leading-snug">
                 App Password Required
               </h2>
@@ -87,6 +101,13 @@ export function CredentialRecoveryModal() {
                 The saved credential for <strong className="text-[var(--text-primary)]">{site.name || site.url}</strong> was removed from the OS keychain (this happens after reinstalling the app). Re-enter your WordPress Application Password to restore access.
               </p>
             </div>
+            <button
+              onClick={handleDismiss}
+              className="shrink-0 w-8 h-8 flex items-center justify-center rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors"
+              title="Dismiss — you can re-enter the password later"
+            >
+              <X size={18} />
+            </button>
           </div>
         </div>
 
@@ -140,24 +161,46 @@ export function CredentialRecoveryModal() {
         </div>
 
         {/* Footer */}
-        <div className="px-7 pb-7 flex items-center gap-3">
+        <div className="px-7 pb-7 flex flex-col gap-3">
           {done ? (
-            <div className="flex items-center gap-2 text-[var(--status-green)] text-sm font-medium w-full">
+            <div className="flex items-center gap-2 text-[var(--status-green)] text-sm font-medium">
               <CheckCircle size={16} />
               Connected! Reloading data…
             </div>
           ) : (
             <>
-              <Button
-                variant="primary"
-                size="md"
-                onClick={handleSubmit}
-                loading={verifying}
-                disabled={!appPassword || verifying}
-                className="flex-1"
-              >
-                {verifying ? "Verifying…" : "Restore Access"}
-              </Button>
+              <div className="flex items-center gap-3">
+                <Button
+                  variant="primary"
+                  size="md"
+                  onClick={handleSubmit}
+                  loading={verifying}
+                  disabled={!appPassword || verifying}
+                  className="flex-1"
+                >
+                  {verifying ? "Verifying…" : "Restore Access"}
+                </Button>
+                <Button variant="outline" size="md" onClick={handleDismiss} disabled={verifying}>
+                  Dismiss
+                </Button>
+              </div>
+              <div className="border-t border-[var(--border-subtle)] pt-3">
+                {!confirmDelete ? (
+                  <button
+                    onClick={() => setConfirmDelete(true)}
+                    className="flex items-center gap-1.5 text-xs text-[var(--text-muted)] hover:text-[var(--status-red)] transition-colors"
+                  >
+                    <Trash2 size={12} />
+                    Remove this site from the app
+                  </button>
+                ) : (
+                  <div className="flex items-center gap-3">
+                    <span className="text-xs text-[var(--status-red)] flex-1">Remove <strong>{site.name || site.url}</strong> and all its data?</span>
+                    <button onClick={() => setConfirmDelete(false)} className="text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors">Cancel</button>
+                    <button onClick={handleRemoveSite} className="text-xs font-medium text-[var(--status-red)] hover:underline transition-colors">Yes, remove</button>
+                  </div>
+                )}
+              </div>
             </>
           )}
         </div>
